@@ -22,7 +22,7 @@ ArtifactPopup (ColorRect)        Full Rect, screen_blur shader, Mouse Filter = S
 ```
 - `%` nodes have **Access as Unique Name** on, so the script finds them as `%Sprite` and so on, regardless of their path in the scene.
 - **The width comes from `BlurbLabel` alone** (424 + 2 × 12 margin = 448 px). An autowrapped Label in a container needs its own minimum width to wrap at (Godot warns otherwise), so it's the single place the width is set. The height follows the text. The longest blurb (`sigillata_sherd`, about 335 characters) wraps to about 7 lines, and the panel stays well inside 360 px.
-- **Sprite slot:** 64x64 with Keep Aspect Centered shows a 32x32 sprite at 2x or a 64x64 sprite at 1x, so either answer to the open sprite-size question works. While `sprite` is `null` (until feature 10), the gold placeholder shows instead.
+- **Sprite slot:** 64x64 with Keep Aspect Centered, the same size as the artifact sprites, so they show at 1x. If an artifact has no `sprite`, the gold placeholder shows instead. That only happens while a new artifact is waiting for its art.
 - The labels and the blurb in the scene contain test text (denarius, sigillata) for F6 previews. `show_artifact()` overwrites all of it.
 
 ## Blocking the dig site
@@ -39,9 +39,11 @@ A `canvas_item` shader on the root reads `hint_screen_texture` (everything drawn
 | `radius` | 3 | Samples per side. More is smoother and costs more. |
 | `spread` | 1.5 | Game pixels between samples. Higher is a wider blur for the same cost. |
 | `tint` | black, alpha 0.4 | Colour mixed over the blur. Alpha is the strength. |
+| `game_pixel_scale` | 1 | Screen pixels per game pixel. Set at runtime, see below. |
 
 They're tuned on the ShaderMaterial in `artifact_popup.tscn` (Inspector → Material).
 
+**Window scale.** With `canvas_items` stretch mode (see [project-setup.md](project-setup.md#text)), the screen texture is at window resolution, not 640x360, so `SCREEN_PIXEL_SIZE` is one window pixel. Without a correction the blur would be half as wide at 2x and a third as wide at 3x. `artifact_popup.gd` sets `game_pixel_scale` from `get_viewport().get_final_transform()`, whose scale is the current stretch factor (2 at 1280x720). It's set in `_ready()` and again on the viewport's `size_changed`, so `spread` always means game pixels. The Inspector value of `game_pixel_scale` is overwritten at runtime, so leave it at 1.
+
 ## Later
-- **Text:** the labels use the default font and look soft at 2x. A pixel font comes with the art pass (see [project-setup.md](project-setup.md)).
-- **Run-end summary (11):** a find on the last dig opens the popup and then `run_ended` fires while it's still open. A summary that appears right away would stack on top of the popup. It should wait until the popup closes, which would need a `closed` signal on `ArtifactPopup`. The `PopupLayer` + blur backdrop pattern can be reused for the summary.
+- **Run-end summary (11):** a find on the last dig opens the popup and then `run_ended` fires while it's still open. A summary that appears right away would stack on top of the popup. It should wait until the popup closes, which would need a `closed` signal on `ArtifactPopup`. The `PopupLayer` + blur backdrop pattern can be reused for the summary. Its backdrop needs the same `game_pixel_scale` update as `artifact_popup.gd`.

@@ -9,12 +9,12 @@
 - [x] 7. Artifact discovery on dig
 - [x] 8. Closest-artifact hint
 - [x] 9. Found-artifact popup
-- [ ] 10. Placeholder-to-final art pass
+- [x] 10. Placeholder-to-final art pass
 - [ ] 11. Run-end summary screen
 - [ ] 12. Restart / new run
 
 ## Open questions
-- Artifact sprite size: 32x32 or 64x64 (shown at 1x or 2x in the popup). Decide before the art pass (feature 10). Terrain tiles stay 32x32.
+- None.
 
 ## Handoff notes (newest last)
 
@@ -243,3 +243,35 @@ docs/popup.md                 new
 - Add a pixel font with Antialiasing = None as the project's default theme font. It fixes the soft text in the side panel and the popup.
 - The popup's look (Card panel style, the default Button) is still the default theme. Restyling it is optional art-pass work.
 - Feature 11 (summary): on a last-dig find, `run_ended` fires while the popup is open. The summary must wait for the popup to close, which needs a `closed` signal on `ArtifactPopup`. Reuse `PopupLayer` and the blur shader.
+
+### 10. Placeholder-to-final art pass
+**Built:** F5 shows the drawn terrain: 6 mixed dirt variants, dark dug ground that merges into one pit, and a pale crescent "find" frame on dug cells with an artifact. The popup shows each artifact's own 64x64 sprite at 1x. All text is Alegreya and sharp at any whole-number window scale, and the popup blur keeps its width at every scale. The amphora is now a whole jar (`amphora.tres`, "Clay Amphora").
+
+**Structure:**
+```
+art/terrain/terrain.png         256x32 strip: 0 dug, 1 find, 2-7 dirt
+art/artifacts/*.png             10 sprites, 64x64, named like their .tres
+art/fonts/Alegreya/             Alegreya-Regular.ttf + OFL.txt
+scripts/tile.gd                 Node2D + _draw() -> Sprite2D; DUG_FRAME, FIND_FRAME, FIRST_DIRT_FRAME; hframes from texture width
+scenes/tile.tscn                root Node2D -> Sprite2D (terrain.png, centered off, hframes 8 for preview)
+data/artifacts/*.tres           + sprite; amphora_handle -> amphora; "Bone Gaming Dice"; sling bullet blurb says FERI
+shaders/screen_blur.gdshader    + game_pixel_scale uniform
+scripts/artifact_popup.gd       + _ready(), _update_blur_scale() on viewport size_changed
+project.godot                   stretch mode viewport -> canvas_items; GUI custom font = Alegreya
+```
+
+**Decisions:**
+- Artifact sprites 64x64 at 1x: same pixel size as everything else, room for detail. Tiles stay 32x32 because the viewport sets them (see [artifacts.md](artifacts.md#sprites)).
+- Generic find frame on the tile, not the artifact sprite: one sheet, and 64 px sprites don't fit a 32 px tile.
+- Strip order fixed frames first, so dirt variants are appended and counted from the PNG width with no code or scene change.
+- `canvas_items` stretch mode + a regular font (Alegreya, OFL) instead of a pixel font: readable blurbs. Static art on whole pixels looks the same as in `viewport` mode (see [project-setup.md](project-setup.md#text)).
+- Blur scaled by `get_viewport().get_final_transform()`, because the screen texture is at window resolution in `canvas_items`.
+- Tile is the `Sprite2D` itself, not a parent with a sprite child: no node lookup.
+- Pit walls deferred to after the MVP: an overlay file later, `terrain.png` unchanged (see [grid.md](grid.md#pit-walls-after-the-mvp)).
+- Palette slot 0 is transparency in every file (see [art-brief.md](art-brief.md#palette-slot-0-is-transparency)).
+
+**Next feature needs to know (11, run-end summary):**
+- `run_ended` fires while the popup is still open on a last-dig find. The summary must wait for the popup to close: add a `closed` signal to `ArtifactPopup` and emit it in `_on_close_button_pressed()`.
+- Reuse `PopupLayer` and the blur shader. A new ColorRect with the `screen_blur` material needs its own `game_pixel_scale` update, the same way as `artifact_popup.gd`.
+- The default theme (Card panel, Button) is unstyled. Text is Alegreya at size 16, about 22 px per line.
+- Exports: `OFL.txt` isn't exported by default. Add it to the export filter when exports are set up (see [project-setup.md](project-setup.md#text)).

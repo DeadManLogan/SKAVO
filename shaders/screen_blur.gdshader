@@ -9,12 +9,15 @@ uniform int radius : hint_range(1, 6) = 3;
 // Game pixels between samples. Higher spreads the blur wider for the same cost.
 uniform float spread : hint_range(0.5, 4.0) = 1.5;
 uniform vec4 tint : source_color = vec4(0.0, 0.0, 0.0, 0.4);
+// Screen pixels per game pixel. In canvas_items stretch mode the screen texture is at window
+// resolution, so spread is multiplied by this. Set at runtime by artifact_popup.gd.
+uniform float game_pixel_scale = 1.0;
 
 void fragment() {
 	vec3 sum = vec3(0.0);
 	for (int x = -radius; x <= radius; x++) {
 		for (int y = -radius; y <= radius; y++) {
-			vec2 offset = vec2(float(x), float(y)) * SCREEN_PIXEL_SIZE * spread;
+			vec2 offset = vec2(float(x), float(y)) * SCREEN_PIXEL_SIZE * spread * game_pixel_scale;
 			sum += texture(screen_texture, SCREEN_UV + offset).rgb;
 		}
 	}

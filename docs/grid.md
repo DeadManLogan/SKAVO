@@ -50,15 +50,22 @@ The distance is **Chebyshev**, `max(|dx|, |dy|)`, in `_chebyshev_distance()`. Di
 The distance is measured from the tile just dug, not from all dug tiles, so the player can link each number to one tile. `NO_ARTIFACT` is returned once everything is found, and the UI decides what to show for it.
 
 ## Tile (`scripts/tile.gd`, `scenes/tile.tscn`)
-A `Node2D` that draws one `SIZE` x `SIZE` (32x32) square in `_draw()`, from its origin to (32, 32). The node's position is the tile's top-left corner.
+A `Sprite2D` whose texture is the terrain strip, `art/terrain/terrain.png`. **Centered** is off, so the node's position is the tile's top-left corner, the same as `DigSite.cell_to_local()`.
 
-- `base_color` (`@export`, default `#a0805a`): placeholder dirt color, editable in the Inspector.
-- `dug_color` (`@export`, default `#4a3628`): placeholder hole color. It's flat, with no shade variation, so neighboring dug tiles read as one pit.
-- In `_ready()` it scales the dirt color's HSV value by a random factor within ±`SHADE_VARIATION` (8%), so neighboring tiles are distinguishable without outlines. It changes `v` rather than multiplying the whole `Color`, because multiplying would also change alpha.
-- `find_color` (`@export`, default `#e0b040`): placeholder marker for a find, a `MARKER_SIZE` (12 px) square centered on the dug tile.
-- `set_dug(has_find: bool)`: sets `_is_dug` and `_has_find`, then calls `queue_redraw()`. `_draw()` picks the dirt or dug color and adds the marker at draw time, so `set_dug()` works even when it's called before `_ready()`. These flags only control the look. `DigGrid` holds the real state.
-- `_draw()` only runs once per redraw. Any later visual change needs `queue_redraw()`.
-- It doesn't draw in the 2D editor view (that would need `@tool`). Use F6 to see it.
+The strip is a row of `SIZE` x `SIZE` frames. The fixed frames come first, then any number of dirt variants (see the [art brief](art-brief.md#terrain-tiles)):
+
+| Frame | Constant | Shows |
+|---|---|---|
+| 0 | `DUG_FRAME` | Dug ground |
+| 1 | `FIND_FRAME` | Dug ground with a generic find |
+| 2 and up | `FIRST_DIRT_FRAME` | Undug dirt variants |
+
+- `_ready()` sets `hframes` from the texture's width (`width / SIZE`), then picks a random dirt frame. Adding a dirt variant only means re-exporting the PNG with an extra frame at the end. No code or scene change is needed. The `hframes` saved in `tile.tscn` is only for the editor preview.
+- `set_dug(has_find: bool)` switches to the find or dug frame. The frame only controls the look. `DigGrid` holds the real state.
+- `@warning_ignore("integer_division")` silences GDScript's warning for `int / int`. The division is meant to drop the remainder, and the strip's width is always a multiple of 32 anyway.
+- Neighboring dug tiles merge into one pit, because the dug frame is plain and seamless. Pit walls are planned for later (see [Pit walls](#pit-walls-after-the-mvp)).
+
+The tile on the grid shows a generic find frame, not the found artifact's sprite. Artifact sprites are 64x64 (see [artifacts.md](artifacts.md#sprites)) and don't fit a 32 px tile without downscaling, which pixel art can't take. The popup is where the artifact itself is shown.
 
 `Tile.SIZE` is the single source of truth for tile size.
 
@@ -107,7 +114,14 @@ Tiles are one node each, not cells in a `TileMapLayer`. Both can use the same As
 
 The MVP needs per-tile effects and has 64 tiles, so nodes win. **Reconsider only if** the art pass wants autotiled dug-hole edges, or the grid grows a lot. Switching is cheap: only `tile.gd` and `DigSite._spawn_tiles()` touch rendering, and the grid logic doesn't change.
 
-## Art plan (feature 10)
-The `_draw()` square is a placeholder. In the art pass, the Tile scene gets a `Sprite2D` child that uses one sprite sheet PNG: a horizontal strip of 32x32 frames (a few undug dirt variants plus a dug frame). Set `hframes` to the frame count and choose a variant with `frame`, which replaces the random shade. From Aseprite: **File → Export Sprite Sheet**, sheet type "Horizontal Strip", no padding.
+## Terrain art
+Exported from Aseprite with **File → Export Sprite Sheet**, sheet type "Horizontal Strip", no padding. Specs: [art-brief.md](art-brief.md#terrain-tiles).
 
-The gold find marker (feature 7) is a placeholder too. The current lean is a generic "find" frame in the terrain strip, rather than the found artifact's own sprite on the tile. A generic frame keeps the grid to one sprite sheet, and the popup (feature 9) is where the artifact itself is shown. Drawing the artifact's sprite on the tile is still an option, and it would depend on the open sprite-size question in [progress.md](progress.md). Confirm in feature 10.
+### Pit walls (after the MVP)
+The dug frame is plain and seamless, so neighboring dug cells merge into one pit with no walls. Walls can't be baked into the dug frame: every dug tile would draw its own, and a 2x2 pit would show as four boxes. Baking every combination of neighbors would take 16 dug frames and still need a neighbor check.
+
+The plan for later: a separate `terrain_walls.png` with see-through wall pieces, drawn over a dug cell on each side that touches undug dirt. Each Tile would get wall sprites that DigSite turns on and off after a dig, for the dug cell and its 4 neighbors. That needs:
+- **Corner pieces** where two walls meet, plus checking the diagonal neighbors for the small dirt corner that pokes into an L-shaped pit. That's close to autotiling, so compare it with `TileMapLayer` terrain sets first (see [Per-tile nodes vs `TileMapLayer`](#per-tile-nodes-vs-tilemaplayer)).
+- **A grid-border rule:** whether cells outside the 8x8 grid count as undug dirt, which would put walls along the outer edge.
+
+It's deferred because the MVP works without it, and deferring costs nothing: `terrain.png` and its frame order don't change, and the find in frame 1 already sits at least 6 px from the edges, so walls won't cover it.

@@ -10,9 +10,15 @@ extends ColorRect
 @onready var _blurb_label: Label = %BlurbLabel
 
 
+func _ready() -> void:
+	# Resizing the window can change the integer scale, even while the popup is open.
+	get_viewport().size_changed.connect(_update_blur_scale)
+	_update_blur_scale()
+
+
 func show_artifact(artifact: Artifact) -> void:
 	_sprite.texture = artifact.sprite
-	# Sprites stay null until the art pass (feature 10).
+	# Fallback for an artifact whose sprite hasn't been assigned yet.
 	_sprite_placeholder.visible = artifact.sprite == null
 	_name_label.text = artifact.name
 	_era_label.text = artifact.era
@@ -22,3 +28,10 @@ func show_artifact(artifact: Artifact) -> void:
 
 func _on_close_button_pressed() -> void:
 	hide()
+
+
+# The blur samples in screen pixels. In canvas_items stretch mode one game pixel covers several
+# screen pixels, so without this the blur would get narrower as the window grows.
+func _update_blur_scale() -> void:
+	var game_pixel_scale := get_viewport().get_final_transform().get_scale().x
+	(material as ShaderMaterial).set_shader_parameter("game_pixel_scale", game_pixel_scale)

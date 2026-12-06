@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://dpqj1427ecs85"]
 
 [ext_resource type="Script" uid="uid://blqoaudt2gfu5" path="res://scripts/tile.gd" id="1_3dk36"]
+[ext_resource type="Texture2D" uid="uid://byuclux3qqcih" path="res://art/terrain/terrain.png" id="1_ywnoi"]
 
-[node name="Tile" type="Node2D" unique_id=2055820060]
+[node name="Tile" type="Sprite2D" unique_id=1372030660]
+texture = ExtResource("1_ywnoi")
+centered = false
+hframes = 8
 script = ExtResource("1_3dk36")

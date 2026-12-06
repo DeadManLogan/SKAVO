@@ -11,7 +11,7 @@ How the game is built and why. Code is the source of truth. If a doc disagrees w
 | [run.md](run.md) | Dig limit, run-end signals, side-panel UI |
 | [popup.md](popup.md) | Found-artifact popup: scene, blur backdrop, click blocking, `PopupLayer` |
 | [artifacts.md](artifacts.md) | `Artifact` Resource, loading, adding an artifact, sprite pipeline, blurb voice |
-| [art-brief.md](art-brief.md) | Sprite specs and artifact list for the pixel-art agent (separate art repo) |
+| [art-brief.md](art-brief.md) | Specs for the pixel-art agent (separate art repo): artifact sprites and list, terrain tile strip |
 
 New system, new doc: when a feature adds a system that needs explaining (artifacts, hints, run state), add a doc here and a row to this table.
 

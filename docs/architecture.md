@@ -9,7 +9,7 @@ res://
 │   └── artifacts/   Artifact Resource script and its loader
 ├── data/artifacts/  one .tres per artifact
 ├── shaders/         .gdshader files (screen_blur for the popup backdrop)
-└── art/             PNG exports from the art repo (feature 10), artifacts in art/artifacts/
+└── art/             exported art: artifacts/ (64x64 sprites), terrain/ (tile strip), fonts/ (Alegreya + OFL.txt)
 ```
 Only folders that contain files are tracked by git.
 
@@ -18,7 +18,7 @@ Only folders that contain files are tracked by git.
 ### Logic is separate from rendering
 Game rules (bounds, dig state, artifact positions, distances) live in classes under `scripts/grid/` that extend `RefCounted`, not `Node`. Scene scripts own a logic instance, forward input to it, and draw its state.
 
-Why: the rules can be read and tested without running a scene, and rendering can change (placeholder squares now, Aseprite sprites later) without touching them. `RefCounted` frees itself when unreferenced and can't be added to the scene tree by mistake.
+Why: the rules can be read and tested without running a scene, and rendering can change (it went from placeholder squares to Aseprite sprites in feature 10) without touching them. `RefCounted` frees itself when unreferenced and can't be added to the scene tree by mistake.
 
 ### Content is data
 Artifacts are a custom `Resource` (`Artifact`: name, era, sprite, blurb) saved as `.tres` files in `data/artifacts/`. `Artifact.load_all()` loads whatever is in that folder, so adding an artifact means adding one file with zero code changes. This is what keeps post-MVP content cheap. See [artifacts.md](artifacts.md).
@@ -45,7 +45,7 @@ No managers, autoload singletons, event buses or state machines until a feature 
 Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI)
 ├── Background (ColorRect)  640x360, #3b2f2a placeholder, Mouse Filter = Ignore
 ├── DigSite (Node2D)        scenes/dig_site.tscn, at (52, 52); signals → Main
-│   └── Tile x64 (Node2D)   scenes/tile.tscn, spawned at runtime
+│   └── Tile x64 (Sprite2D) scenes/tile.tscn, terrain strip frame, spawned at runtime
 ├── Title (Label)           placeholder, at (52, 16)
 ├── DigsLabel (Label)       at (340, 52), "Digs left: N", text set by main.gd
 ├── RunOverLabel (Label)    at (340, 80), "Out of digs", hidden until run_ended
