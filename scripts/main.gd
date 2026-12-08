@@ -5,6 +5,7 @@ extends Node2D
 @onready var _run_over_label: Label = $RunOverLabel
 @onready var _hint_label: Label = $HintLabel
 @onready var _artifact_popup: ArtifactPopup = $PopupLayer/ArtifactPopup
+@onready var _run_summary: RunSummary = $PopupLayer/RunSummary
 
 
 func _ready() -> void:
@@ -21,6 +22,12 @@ func _on_dig_site_digs_left_changed(digs_left: int) -> void:
 
 func _on_dig_site_run_ended() -> void:
 	_run_over_label.show()
+	# A find on the last dig opens the popup just before run_ended, so wait until the player
+	# has read it instead of stacking the summary on top.
+	if _artifact_popup.visible:
+		await _artifact_popup.closed
+	var grid := _dig_site.grid
+	_run_summary.show_summary(grid.found_artifacts(), grid.buried_count())
 
 
 func _on_dig_site_artifact_found(artifact: Artifact, _cell: Vector2i) -> void:

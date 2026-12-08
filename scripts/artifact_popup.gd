@@ -3,6 +3,8 @@ extends ColorRect
 ## Full-screen backdrop that blurs the game behind it and, with Mouse Filter = Stop,
 ## swallows clicks so nothing underneath can be dug while the artifact window is open.
 
+signal closed
+
 @onready var _sprite: TextureRect = %Sprite
 @onready var _sprite_placeholder: ColorRect = %SpritePlaceholder
 @onready var _name_label: Label = %NameLabel
@@ -28,6 +30,7 @@ func show_artifact(artifact: Artifact) -> void:
 
 func _on_close_button_pressed() -> void:
 	hide()
+	closed.emit()
 
 
 # The blur samples in screen pixels. In canvas_items stretch mode one game pixel covers several

@@ -16,6 +16,8 @@ grid.digs_left()                   # 11
 grid.bury(Artifact.load_all(), 10) # 10 random undug cells, each with a random artifact
 grid.artifact_at(Vector2i(3, 5))   # an Artifact, or null
 grid.closest_unfound_distance(Vector2i(0, 0))  # e.g. 2, or DigGrid.NO_ARTIFACT (-1)
+grid.buried_count()                # 10
+grid.found_artifacts()             # finds in dig order, e.g. [denarius, lamp, denarius]
 ```
 
 - `width`, `height`: grid size in cells.
@@ -28,6 +30,8 @@ grid.closest_unfound_distance(Vector2i(0, 0))  # e.g. 2, or DigGrid.NO_ARTIFACT 
 - `bury(artifacts: Array[Artifact], count: int)`: buries artifacts at run start. See [Burial](#burial).
 - `artifact_at(cell) -> Artifact`: the artifact buried in that cell, or `null`.
 - `closest_unfound_distance(from) -> int`: distance from `from` to the nearest buried cell that isn't dug, or `NO_ARTIFACT` (-1) if none are left. See [Closest-artifact hint](#closest-artifact-hint).
+- `buried_count() -> int`: how many cells have an artifact this run.
+- `found_artifacts() -> Array[Artifact]`: one entry per dug cell with an artifact, in dig order. `_dug` is a Dictionary, and Godot Dictionaries keep insertion order, so dig order needs no extra state. A duplicate find appears once per cell. Used by the run-end summary ([run.md](run.md#run-end-summary)).
 
 Dug cells are stored in `_dug: Dictionary[Vector2i, bool]`, used as a set: a cell is dug if it's a key. Burials are stored in `_buried: Dictionary[Vector2i, Artifact]`, keyed by the same `Vector2i`. `DigGrid` is the source of truth for dug state and burials. `class_name` registers it globally, so no `preload` is needed.
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bb6xs5n7cgf43" path="res://scripts/main.gd" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://bre1r7y6eerhs" path="res://scenes/dig_site.tscn" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://vf2r1m2dvb46" path="res://scenes/artifact_popup.tscn" id="3_sugp2"]
+[ext_resource type="PackedScene" uid="uid://c6o67eka4mj4w" path="res://scenes/run_summary.tscn" id="4_jyhfs"]
 
 [node name="Main" type="Node2D" unique_id=1062774910]
 script = ExtResource("1_0wfyh")
@@ -15,6 +16,7 @@ color = Color(0.23137255, 0.18431373, 0.16470589, 1)
 
 [node name="DigSite" parent="." unique_id=1760915373 instance=ExtResource("1_o5qli")]
 position = Vector2(52, 52)
+artifacts_per_run = 64
 
 [node name="Title" type="Label" parent="." unique_id=316504727]
 offset_left = 52.0
@@ -46,6 +48,9 @@ offset_bottom = 131.0
 [node name="PopupLayer" type="CanvasLayer" parent="." unique_id=1783743708]
 
 [node name="ArtifactPopup" parent="PopupLayer" unique_id=287119019 instance=ExtResource("3_sugp2")]
+visible = false
+
+[node name="RunSummary" parent="PopupLayer" unique_id=2023038652 instance=ExtResource("4_jyhfs")]
 visible = false
 
 [connection signal="artifact_found" from="DigSite" to="." method="_on_dig_site_artifact_found"]

@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://c6o67eka4mj4w"]
+
+[ext_resource type="Shader" uid="uid://s0frxp1634i4" path="res://shaders/screen_blur.gdshader" id="1_cuait"]
+[ext_resource type="Script" uid="uid://diptrdke2eulr" path="res://scripts/run_summary.gd" id="2_qn3qy"]
+[ext_resource type="Texture2D" uid="uid://chqtljp66atrd" path="res://art/artifacts/amphora.png" id="3_vlbgi"]
+[ext_resource type="Texture2D" uid="uid://csfchs8m3o84a" path="res://art/artifacts/denarius.png" id="4_5h16k"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vlbgi"]
+shader = ExtResource("1_cuait")
+shader_parameter/radius = 3
+shader_parameter/spread = 1.5
+shader_parameter/tint = Color(0, 0, 0, 0.4)
+shader_parameter/game_pixel_scale = 1.0
+
+[node name="RunSummary" type="ColorRect" unique_id=2023038652]
+material = SubResource("ShaderMaterial_vlbgi")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_qn3qy")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=336764816]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer" unique_id=1691774086]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/Card" unique_id=1845340183]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Card/MarginContainer" unique_id=245761397]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=911869844]
+layout_mode = 2
+text = "The dig is over"
+horizontal_alignment = 1
+
+[node name="CountLabel" type="Label" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=69440721]
+unique_name_in_owner = true
+layout_mode = 2
+text = "You found 3 of 10 artifacts"
+horizontal_alignment = 1
+
+[node name="Finds" type="HFlowContainer" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=2132088083]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(424, 0)
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Finds" unique_id=985619237]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("3_vlbgi")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextureRect2" type="TextureRect" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Finds" unique_id=570718737]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("4_5h16k")
+expand_mode = 1
+stretch_mode = 5

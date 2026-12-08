@@ -10,7 +10,7 @@
 - [x] 8. Closest-artifact hint
 - [x] 9. Found-artifact popup
 - [x] 10. Placeholder-to-final art pass
-- [ ] 11. Run-end summary screen
+- [x] 11. Run-end summary screen
 - [ ] 12. Restart / new run
 
 ## Open questions
@@ -275,3 +275,30 @@ project.godot                   stretch mode viewport -> canvas_items; GUI custo
 - Reuse `PopupLayer` and the blur shader. A new ColorRect with the `screen_blur` material needs its own `game_pixel_scale` update, the same way as `artifact_popup.gd`.
 - The default theme (Card panel, Button) is unstyled. Text is Alegreya at size 16, about 22 px per line.
 - Exports: `OFL.txt` isn't exported by default. Add it to the export filter when exports are set up (see [project-setup.md](project-setup.md#text)).
+
+### 11. Run-end summary screen
+**Built:** When the last dig is used, a window opens over the blurred dig site: "The dig is over", "You found N of M artifacts" (or "Nothing found this time.") and the sprites of the finds in dig order, each with its name as a hover tooltip. A find on the last dig shows the artifact popup first, and the summary after Close. The summary has no button yet.
+
+**Structure:**
+```
+scripts/grid/dig_grid.gd     + buried_count(), found_artifacts() (dig order)
+scripts/artifact_popup.gd    + signal closed, emitted in _on_close_button_pressed()
+scripts/run_summary.gd       new: RunSummary (ColorRect): show_summary(found, buried_count), own _update_blur_scale()
+scenes/run_summary.tscn      RunSummary (blur ColorRect) > CenterContainer > Card > MarginContainer > VBoxContainer
+                             > TitleLabel, %CountLabel, %Finds (HFlowContainer, min width 424, 2 preview icons)
+scripts/main.gd              + _run_summary; _on_dig_site_run_ended awaits popup.closed if visible, then show_summary()
+scenes/main.tscn             + PopupLayer/RunSummary (hidden)
+```
+
+**Decisions:**
+- Finds listed one per find, in dig order, duplicates included: the count matches the popups the player saw. Dig order comes free from `_dug`'s insertion order.
+- Sprites + tooltip, not a list of names: the sprites are the reward, and 12 fit in two rows of 6 on the 448 px card.
+- `await _artifact_popup.closed` in Main's handler instead of a flag: only that handler pauses.
+- Blur scale code copied into `run_summary.gd`, not shared: two users, and a base script would mean refactoring the popup. Revisit at a third.
+- `RunOverLabel` kept. It shows blurred behind the summary.
+
+**Next feature needs to know (12, restart):**
+- The "Dig again" button goes on the summary card, below `%Finds`. The summary has no `closed` signal yet.
+- Restart has to reset: a new `DigGrid` + `bury()`, all 64 tiles back to dirt (`Tile` has `set_dug()` but no way back yet), `RunOverLabel` and `RunSummary` hidden, `HintLabel` cleared, `DigsLabel` reset. `DigSite._ready()` currently does the grid setup, so that part needs to move into a function that can be called again.
+- `show_summary()` already clears the previous run's icons, so it can be called again on the next run.
+- Inspector edits only apply after Enter or focus loss. F5 mid-edit runs with the old value.

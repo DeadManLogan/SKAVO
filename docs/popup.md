@@ -3,7 +3,7 @@
 When a dig finds an artifact, a window opens in the middle of the screen with the artifact's sprite, name, era and blurb. The game behind it is blurred and darkened and can't be clicked until **Close** is pressed.
 
 ## Flow
-`DigSite.artifact_found(artifact, cell)` → `Main._on_dig_site_artifact_found` → `ArtifactPopup.show_artifact(artifact)`, which fills the fields and calls `show()`. Close's `pressed` signal → `_on_close_button_pressed` → `hide()`. The popup is one reused node: it's hidden in `main.tscn` and never freed.
+`DigSite.artifact_found(artifact, cell)` → `Main._on_dig_site_artifact_found` → `ArtifactPopup.show_artifact(artifact)`, which fills the fields and calls `show()`. Close's `pressed` signal → `_on_close_button_pressed` → `hide()`, then emits `closed`. Main waits for `closed` before showing the run summary after a last-dig find (see [run.md](run.md#run-end-summary)). The popup is one reused node: it's hidden in `main.tscn` and never freed.
 
 ## Scene (`scenes/artifact_popup.tscn`, `scripts/artifact_popup.gd`)
 ```
@@ -45,5 +45,5 @@ They're tuned on the ShaderMaterial in `artifact_popup.tscn` (Inspector → Mate
 
 **Window scale.** With `canvas_items` stretch mode (see [project-setup.md](project-setup.md#text)), the screen texture is at window resolution, not 640x360, so `SCREEN_PIXEL_SIZE` is one window pixel. Without a correction the blur would be half as wide at 2x and a third as wide at 3x. `artifact_popup.gd` sets `game_pixel_scale` from `get_viewport().get_final_transform()`, whose scale is the current stretch factor (2 at 1280x720). It's set in `_ready()` and again on the viewport's `size_changed`, so `spread` always means game pixels. The Inspector value of `game_pixel_scale` is overwritten at runtime, so leave it at 1.
 
-## Later
-- **Run-end summary (11):** a find on the last dig opens the popup and then `run_ended` fires while it's still open. A summary that appears right away would stack on top of the popup. It should wait until the popup closes, which would need a `closed` signal on `ArtifactPopup`. The `PopupLayer` + blur backdrop pattern can be reused for the summary. Its backdrop needs the same `game_pixel_scale` update as `artifact_popup.gd`.
+## Reuse: run summary
+The run-end summary ([run.md](run.md#run-end-summary)) uses the same pattern: a full-screen `ColorRect` under `PopupLayer` with Mouse Filter = Stop, the same shader with its own `ShaderMaterial`, and its own copy of `_update_blur_scale()`. Two users don't justify a shared base script yet. If a third blurred screen appears, move the backdrop code into one script both extend.

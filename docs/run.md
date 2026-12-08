@@ -13,20 +13,34 @@ A run is one attempt at the dig site: a fixed number of digs, then the run ends.
 | `artifact_found(artifact: Artifact, cell: Vector2i)` | After a successful dig on a cell with a buried artifact | `Main._on_dig_site_artifact_found` → `ArtifactPopup.show_artifact()` ([popup.md](popup.md)) |
 | `digs_left_changed(digs_left: int)` | After every successful dig, including the last | `Main._on_dig_site_digs_left_changed` |
 | `hint_changed(distance: int)` | After every successful dig, including the last. `distance` is from the dug cell to the closest unfound artifact, or `DigGrid.NO_ARTIFACT` (-1) | `Main._on_dig_site_hint_changed` |
-| `run_ended` | Right after the dig that brings `digs_left()` to 0 | `Main._on_dig_site_run_ended` |
+| `run_ended` | Right after the dig that brings `digs_left()` to 0 | `Main._on_dig_site_run_ended` → `RunOverLabel`, then the [summary](#run-end-summary) |
 
-All four are emitted from `DigSite._try_dig`, in the order of the table. `artifact_found` comes first, so a find on the last dig reaches its listeners before `run_ended` does. That matters for the popup (feature 9) and the summary (feature 11). Failed digs (already dug, off-grid, no digs left) emit nothing, so `run_ended` fires exactly once per run. The connections are made in the editor and stored in `main.tscn` (see the signals section in [architecture.md](architecture.md)).
+All four are emitted from `DigSite._try_dig`, in the order of the table. `artifact_found` comes first, so a find on the last dig reaches its listeners before `run_ended` does. That's why the summary has to wait for the popup (see [Run-end summary](#run-end-summary)). Failed digs (already dug, off-grid, no digs left) emit nothing, so `run_ended` fires exactly once per run. The connections are made in the editor and stored in `main.tscn` (see the signals section in [architecture.md](architecture.md)).
 
 ## Side-panel UI (`scripts/main.gd`)
 Main owns the side-panel labels and updates them from DigSite's signals:
 
 - `DigsLabel` at (340, 52): `"Digs left: %d"`. `_ready()` sets the initial text from `_dig_site.grid.digs_left()`. That works because Godot runs `_ready()` on children before their parent, so DigSite's grid already exists. The label's text in the scene is empty.
-- `RunOverLabel` at (340, 80): `"Out of digs"`, hidden in the scene and shown on `run_ended`.
+- `RunOverLabel` at (340, 80): `"Out of digs"`, hidden in the scene and shown on `run_ended`. It stays visible, blurred, behind the summary.
 - `HintLabel` at (340, 108): `"Nearest artifact: N tile(s) away"` ("tile" for 1), or `"Nothing left to find"` for `NO_ARTIFACT`, set on `hint_changed` via `_hint_text()`. It's empty in the scene, so it shows nothing until the first dig. Distance 0 can't happen, because the cell just dug is already dug. How the distance is computed: [grid.md](grid.md#closest-artifact-hint).
 
 Labels default to Mouse Filter = Ignore, and the side panel (x 308–640) doesn't overlap the grid, so none of the labels affect clicks.
 
 Finds are shown in the found-artifact popup, not in the side panel. Main forwards `artifact_found` to it. See [popup.md](popup.md).
+
+## Run-end summary (`scenes/run_summary.tscn`, `scripts/run_summary.gd`)
+When the run ends, a window opens over the blurred dig site: "The dig is over", a count line and the sprites of the finds.
+
+**Flow:** `run_ended` → `Main._on_dig_site_run_ended` shows `RunOverLabel`, then, if the artifact popup is still open (a find on the last dig), `await _artifact_popup.closed`. It then calls `RunSummary.show_summary(grid.found_artifacts(), grid.buried_count())`. The `await` pauses only Main's handler. `DigSite`'s `emit()` returns as soon as the handler pauses, so nothing else waits.
+
+**Content:**
+- Count line: `"You found N of M artifacts"`, or `"Nothing found this time."` when N is 0. N counts finds, not kinds: a duplicate counts twice, which matches the popups the player saw. M is `buried_count()`, so the player sees how much was left in the ground.
+- `%Finds` (`HFlowContainer`): one 64x64 `TextureRect` per find, in dig order, built at runtime, with the artifact's name as its tooltip. It's hidden when there are no finds. A FlowContainer only wraps if it has a width, so `Finds` has a minimum width of 424 (card width 448, the same as the popup). That fits exactly 6 sprites per row (6 × 64 + 5 × 8 separation), so a 12-find run is two rows.
+- The icons saved under `Finds` in the scene are previews for F6. `show_summary()` removes them (`remove_child` + `queue_free`, so they don't take part in that frame's layout).
+
+**Scene:** `RunSummary` (ColorRect, Full Rect, screen_blur material, Mouse Filter = Stop) > CenterContainer > Card (PanelContainer) > MarginContainer (12) > VBoxContainer (8) > TitleLabel, %CountLabel, %Finds. It's built like the popup and blocks digging the same way. See [popup.md](popup.md#reuse-run-summary).
+
+There's no button: it's the end of the run until restart (feature 12).
 
 ## Balance
 Two numbers set how generous a run is: `DigSite.dig_limit` (12) and `DigSite.artifacts_per_run` (10, on 64 cells). Both are `@export`, so they can be tuned in the Inspector. Digging at random finds 12 × 10/64 ≈ 1.9 artifacts per run. The goal is that every run finds something and clearing the site is rare.
@@ -34,5 +48,4 @@ Two numbers set how generous a run is: `DigSite.dig_limit` (12) and `DigSite.art
 Playtested with the Chebyshev hint: about 3–4 finds per run with 12 digs, and 2–3 with 10. That's below the 4–6 first estimated, but it felt right, so 12 and 10 stay for the MVP. If runs need to be more generous later, the options in order of how little they change are: raise `dig_limit`, raise `artifacts_per_run`, or switch the hint to Manhattan distance for tighter rings (see [grid.md](grid.md#closest-artifact-hint)).
 
 ## Later features
-- **Run-end summary (11):** listens to `run_ended`. It replaces or extends `RunOverLabel`. On a last-dig find, the popup is still open when `run_ended` fires, so the summary has to wait for it to close (see [popup.md](popup.md#later)). Burials can contain duplicates, so it has to decide whether it counts finds or different kinds found.
-- **Restart (12):** needs a fresh `DigGrid` (which resets the dug cells, the count and the burials together) followed by a new `bury()`, the tiles reset, and `RunOverLabel` hidden again.
+- **Restart (12):** needs a fresh `DigGrid` (which resets the dug cells, the count and the burials together) followed by a new `bury()`, the tiles reset, `RunOverLabel` and `RunSummary` hidden again, and the hint label cleared. The restart button goes on the summary card, below `Finds`. `show_summary()` already clears the previous icons, so calling it again on the next run works.

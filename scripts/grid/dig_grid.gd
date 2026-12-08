@@ -45,6 +45,20 @@ func artifact_at(cell: Vector2i) -> Artifact:
 	return _buried.get(cell)
 
 
+func buried_count() -> int:
+	return _buried.size()
+
+
+# One entry per find, in dig order (Dictionary keeps insertion order), so duplicates appear twice.
+func found_artifacts() -> Array[Artifact]:
+	var found: Array[Artifact] = []
+	for cell in _dug:
+		var artifact := artifact_at(cell)
+		if artifact:
+			found.append(artifact)
+	return found
+
+
 # Chebyshev distance (diagonals count as 1), so distance N is the square ring N cells out.
 # Unfound artifacts are buried cells that aren't dug, so no separate found set is needed.
 func closest_unfound_distance(from: Vector2i) -> int:
