@@ -3,6 +3,9 @@ extends ColorRect
 ## Full-screen blurred backdrop with the run's results. Like ArtifactPopup, Mouse Filter = Stop
 ## keeps clicks from reaching the dig site while it's open.
 
+# Passed on from the button, so Main can react without reaching into this scene's children.
+signal dig_again_pressed
+
 const SPRITE_SIZE := Vector2(64, 64)
 
 @onready var _count_label: Label = %CountLabel
@@ -22,6 +25,10 @@ func show_summary(found: Array[Artifact], buried_count: int) -> void:
 		_finds.add_child(_make_find_icon(artifact))
 	_finds.visible = not found.is_empty()
 	show()
+
+
+func _on_dig_again_button_pressed() -> void:
+	dig_again_pressed.emit()
 
 
 func _count_text(found_count: int, buried_count: int) -> String:

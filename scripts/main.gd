@@ -30,6 +30,12 @@ func _on_dig_site_run_ended() -> void:
 	_run_summary.show_summary(grid.found_artifacts(), grid.buried_count())
 
 
+# Rebuilding the scene runs every _ready() again (new grid and burial, fresh tiles and labels),
+# so there's no per-node reset code to keep in sync as the run gains state.
+func _on_run_summary_dig_again_pressed() -> void:
+	get_tree().reload_current_scene()
+
+
 func _on_dig_site_artifact_found(artifact: Artifact, _cell: Vector2i) -> void:
 	_artifact_popup.show_artifact(artifact)
 

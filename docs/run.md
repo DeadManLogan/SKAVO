@@ -40,12 +40,22 @@ When the run ends, a window opens over the blurred dig site: "The dig is over", 
 
 **Scene:** `RunSummary` (ColorRect, Full Rect, screen_blur material, Mouse Filter = Stop) > CenterContainer > Card (PanelContainer) > MarginContainer (12) > VBoxContainer (8) > TitleLabel, %CountLabel, %Finds. It's built like the popup and blocks digging the same way. See [popup.md](popup.md#reuse-run-summary).
 
-There's no button: it's the end of the run until restart (feature 12).
+**Dig again:** `DigAgainButton`, centered below `%Finds`. Its `pressed` is connected to `RunSummary._on_dig_again_button_pressed()`, which emits `dig_again_pressed`. Main listens to that signal and [restarts](#restart). The summary passes the press on as its own signal so Main doesn't connect into the instanced scene's children (that would need Editable Children), the same way `ArtifactPopup` passes on `closed`.
+
+## Restart
+`Main._on_run_summary_dig_again_pressed()` calls `get_tree().reload_current_scene()`. Godot frees the whole running `main.tscn` and builds it again from the file, as if F5 had just been pressed, so every `_ready()` runs again:
+
+- `DigSite._ready()` creates a new `DigGrid` (no dug cells, full `dig_limit`) and calls `bury()`. The global RNG has no seed, so the cells and the picks are new.
+- Each `Tile._ready()` picks a new dirt variant.
+- Main's `_ready()` sets "Digs left". `HintLabel` is empty, and `RunOverLabel`, `ArtifactPopup` and `RunSummary` are hidden, because that's how they're saved in the scene.
+
+The artifact definitions (`.tres`) are the pool to draw from, not run state, so they're the same every run. Only the burial is new.
+
+**Why reload instead of resetting each piece:** a reset by hand is a checklist (new grid, re-bury, tiles back to dirt, each label and popup back to its start state), and anything added to the run later needs a line on it. Forgetting one leaks state into the next run, for example a hint shown before the first dig. A reload has no checklist, because the scene file is the starting state. That's also the common engine pattern for restarting a level (`SceneManager.LoadScene` on the current scene in Unity). Games reset in place mainly when a reload is slow or visible, and this scene loads instantly.
+
+**Consequence:** anything that must outlive a run, such as the post-MVP collection or saves, can't live in `main.tscn`. It goes in an autoload, which Godot keeps across scene reloads.
 
 ## Balance
 Two numbers set how generous a run is: `DigSite.dig_limit` (12) and `DigSite.artifacts_per_run` (10, on 64 cells). Both are `@export`, so they can be tuned in the Inspector. Digging at random finds 12 × 10/64 ≈ 1.9 artifacts per run. The goal is that every run finds something and clearing the site is rare.
 
 Playtested with the Chebyshev hint: about 3–4 finds per run with 12 digs, and 2–3 with 10. That's below the 4–6 first estimated, but it felt right, so 12 and 10 stay for the MVP. If runs need to be more generous later, the options in order of how little they change are: raise `dig_limit`, raise `artifacts_per_run`, or switch the hint to Manhattan distance for tighter rings (see [grid.md](grid.md#closest-artifact-hint)).
-
-## Later features
-- **Restart (12):** needs a fresh `DigGrid` (which resets the dug cells, the count and the burials together) followed by a new `bury()`, the tiles reset, `RunOverLabel` and `RunSummary` hidden again, and the hint label cleared. The restart button goes on the summary card, below `Finds`. `show_summary()` already clears the previous icons, so calling it again on the next run works.

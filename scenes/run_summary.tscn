@@ -75,3 +75,10 @@ layout_mode = 2
 texture = ExtResource("4_5h16k")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="DigAgainButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=776646500]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Dig Again"
+
+[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/DigAgainButton" to="." method="_on_dig_again_button_pressed"]

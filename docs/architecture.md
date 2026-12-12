@@ -37,12 +37,15 @@ A Control's anchors are relative to its parent's rect. A `Node2D` parent (like `
 ### Tuning values are exported
 Gameplay numbers that are worth tweaking while testing (digs per run, artifacts per run) are `@export` vars on the node that owns them, so they can be changed in the Inspector without editing code. A typed value is only committed on Enter or when the field loses focus: pressing F5 while still typing runs with the old value. Values that never change, or that other code depends on (`Tile.SIZE`, `GRID_SIZE` while the layout assumes 256 px), stay `const`. Logic classes in `scripts/grid/` never hard-code these values. They receive them through constructor or method arguments.
 
+### A run is the main scene
+All run state (the `DigGrid`, tiles, labels, popups) lives in `main.tscn`, and "Dig again" restarts with `get_tree().reload_current_scene()`. The scene file is the starting state, so nothing needs reset code. State that must outlive a run (a collection, saves) can't live in the scene and will go in an autoload. See [run.md](run.md#restart).
+
 ### Simplest thing that works
 No managers, autoload singletons, event buses or state machines until a feature actually needs one. Each feature adds only what it needs.
 
 ## Scene tree (current)
 ```
-Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI)
+Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI, restart)
 ├── Background (ColorRect)  640x360, #3b2f2a placeholder, Mouse Filter = Ignore
 ├── DigSite (Node2D)        scenes/dig_site.tscn, at (52, 52); signals → Main
 │   └── Tile x64 (Sprite2D) scenes/tile.tscn, terrain strip frame, spawned at runtime
@@ -52,6 +55,6 @@ Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min w
 ├── HintLabel (Label)       at (340, 108), "Nearest artifact: N tiles away", text set by main.gd
 └── PopupLayer (CanvasLayer)                layer 1, above the game
     ├── ArtifactPopup (ColorRect)           scenes/artifact_popup.tscn, hidden until a find
-    └── RunSummary (ColorRect)              scenes/run_summary.tscn, hidden until run_ended
+    └── RunSummary (ColorRect)              scenes/run_summary.tscn, hidden until run_ended; dig_again_pressed → Main
 ```
 Children draw in tree order, so Background must stay first. Screen layout: the grid takes x 52–308, and x 308–640 is the side panel (dig counter, run-over message, hint). See [grid.md](grid.md) and [run.md](run.md).

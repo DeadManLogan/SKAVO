@@ -16,7 +16,6 @@ color = Color(0.23137255, 0.18431373, 0.16470589, 1)
 
 [node name="DigSite" parent="." unique_id=1760915373 instance=ExtResource("1_o5qli")]
 position = Vector2(52, 52)
-artifacts_per_run = 64
 
 [node name="Title" type="Label" parent="." unique_id=316504727]
 offset_left = 52.0
@@ -57,3 +56,4 @@ visible = false
 [connection signal="digs_left_changed" from="DigSite" to="." method="_on_dig_site_digs_left_changed"]
 [connection signal="hint_changed" from="DigSite" to="." method="_on_dig_site_hint_changed"]
 [connection signal="run_ended" from="DigSite" to="." method="_on_dig_site_run_ended"]
+[connection signal="dig_again_pressed" from="PopupLayer/RunSummary" to="." method="_on_run_summary_dig_again_pressed"]

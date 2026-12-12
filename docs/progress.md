@@ -11,7 +11,7 @@
 - [x] 9. Found-artifact popup
 - [x] 10. Placeholder-to-final art pass
 - [x] 11. Run-end summary screen
-- [ ] 12. Restart / new run
+- [x] 12. Restart / new run
 
 ## Open questions
 - None.
@@ -302,3 +302,21 @@ scenes/main.tscn             + PopupLayer/RunSummary (hidden)
 - Restart has to reset: a new `DigGrid` + `bury()`, all 64 tiles back to dirt (`Tile` has `set_dug()` but no way back yet), `RunOverLabel` and `RunSummary` hidden, `HintLabel` cleared, `DigsLabel` reset. `DigSite._ready()` currently does the grid setup, so that part needs to move into a function that can be called again.
 - `show_summary()` already clears the previous run's icons, so it can be called again on the next run.
 - Inspector edits only apply after Enter or focus loss. F5 mid-edit runs with the old value.
+
+### 12. Restart / new run
+**Built:** The run-end summary has a "Dig again" button. It starts a fresh run: new random burials, all tiles back to dirt (new dirt mix), 12 digs, no hint, no "Out of digs". The MVP loop is complete. DigSite's leftover **Artifacts Per Run** = 64 test override is gone, so runs are back to 10 artifacts.
+
+**Structure:**
+```
+scripts/run_summary.gd    + signal dig_again_pressed, _on_dig_again_button_pressed()
+scripts/main.gd           + _on_run_summary_dig_again_pressed() -> get_tree().reload_current_scene()
+scenes/run_summary.tscn   + DigAgainButton (Button, Shrink Center) below %Finds; pressed -> RunSummary
+scenes/main.tscn          + RunSummary.dig_again_pressed -> Main; - DigSite artifacts_per_run override
+```
+
+**Decisions:**
+- Restart reloads the scene instead of resetting each piece: every `_ready()` runs again, so there's no reset checklist to forget a line from. That's the common engine pattern, and the scene loads instantly (see [run.md](run.md#restart)).
+- `RunSummary` passes the button press on as `dig_again_pressed`, like `ArtifactPopup.closed`, so Main doesn't connect into an instanced scene's children.
+- State that must outlive a run goes in an autoload, not `main.tscn` (see [architecture.md](architecture.md#a-run-is-the-main-scene)).
+
+**Next feature needs to know:** the MVP roadmap is done. Post-MVP features from CLAUDE.md's out-of-scope list (rarity, terrains, tools, collection, saving, audio, menus, settings) need a new roadmap first. The collection and saving will be the first autoload, because the reload frees everything in `main.tscn`.
