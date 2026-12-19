@@ -13,6 +13,37 @@
 - [x] 11. Run-end summary screen
 - [x] 12. Restart / new run
 
+Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
+
+**v0.1: public test build**
+- [ ] 13. Sound effects and hit flash
+- [ ] 14. Tile clarity
+- [ ] 15. Custom cursor
+- [ ] 16. Collection and saving
+- [ ] 17. Title menu
+- [ ] 18. UI art pass
+- [ ] 19. Web export and itch.io page
+
+**v0.2: collection depth**
+- [ ] 20. Rarity
+- [ ] 21. More Roman artifacts
+
+**v0.3: digging deeper**
+- [ ] 22. Archaeology research and layer/tool design
+- [ ] 23. Terrain layers
+- [ ] 24. Tools
+- [ ] 25. Natural finds
+
+**v0.4: the world**
+- [ ] 26. Site data
+- [ ] 27. Second site
+- [ ] 28. World map
+- [ ] 29. Life around the dig site
+
+**v0.5: the bag**
+- [ ] 30. Bag design
+- [ ] 31. Bag and shaped artifacts
+
 ## Open questions
 - None.
 

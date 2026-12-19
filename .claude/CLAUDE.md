@@ -6,7 +6,7 @@ I'm a software engineer building this solo in my free time. I know Godot and a b
 ## The game
 A small, finishable 2D top-down archaeology game. The player digs tiles on a grid to find buried historical artifacts. Each find unlocks a short real-history blurb, with the goal of making players curious enough to look up the era afterward. The game must be complete and fun on its own at MVP, and designed so content can be added later without rewriting code.
 
-## MVP scope (this is all of it)
+## MVP scope (done, features 1–12)
 - One dig site: a Roman-era Mediterranean hillside, 8x8 grid
 - 10 artifacts, all the same rarity (no rarity system yet)
 - Click a tile to dig it, with a dig limit of about 12 per run
@@ -14,13 +14,16 @@ A small, finishable 2D top-down archaeology game. The player digs tiles on a gri
 - A popup when an artifact is found, with its sprite, name, era and blurb
 - Run-end summary and restart
 
-## Explicitly out of scope until MVP is done
-Rarity tiers, multiple terrains, tools (brush, pick, etc.), the collection screen, saving, audio, animations beyond a simple hit flash, menus, settings. If I ask for one of these mid-feature, remind me it's post-MVP and ask if I really want to switch.
+## Current target: v0.1, the public test build (features 13–19)
+A build strangers can play without explanation: sound, clearer tiles, a custom cursor, collection and saving, a title menu, styled UI, and a web build on itch.io.
+
+## Out of scope until v0.1 is done
+Everything in later versions of [docs/roadmap.md](../docs/roadmap.md): rarity, more artifacts, terrain layers, tools, fossils, multiple sites, the world map, life around the site, the bag. Also parked: music, a settings menu beyond the mute toggle, fantasy items. If I ask for one of these mid-feature, remind me which version it belongs to and ask if I really want to switch.
 
 ## Tech
 - Godot 4.6, GDScript only, no C#, no plugins unless I ask
 - Compatibility renderer, 640x360 viewport, 32x32 px tiles. See [docs/project-setup.md](../docs/project-setup.md)
-- Art in Aseprite, exported as PNG. Use placeholder colored squares until the art pass feature
+- Art in Aseprite, exported as PNG. New art starts as placeholder colored shapes until I provide the final file
 - Artifacts are data: a custom `Resource` (name, era, sprite, blurb) saved as `.tres` files in `res://data/artifacts/`. Adding an artifact should mean adding one file, with zero code changes
 - Grid logic lives in plain GDScript classes (`scripts/grid/`), separate from rendering, so the logic can be reasoned about and tested without the scene
 - Communicate between nodes with signals, not hard node-path lookups where avoidable
@@ -38,6 +41,24 @@ Rarity tiers, multiple terrains, tools (brush, pick, etc.), the collection scree
 10. Placeholder-to-final art pass (terrain tiles, 10 artifacts)
 11. Run-end summary screen
 12. Restart / new run
+
+**v0.1: public test build**
+
+13. Sound effects and hit flash
+14. Tile clarity
+15. Custom cursor
+16. Collection and saving
+17. Title menu
+18. UI art pass
+19. Web export and itch.io page
+
+**Later versions** (order may change after the public test):
+- v0.2, collection depth: 20. Rarity, 21. More Roman artifacts
+- v0.3, digging deeper: 22. Archaeology research and layer/tool design, 23. Terrain layers, 24. Tools, 25. Natural finds
+- v0.4, the world: 26. Site data, 27. Second site, 28. World map, 29. Life around the dig site
+- v0.5, the bag: 30. Bag design, 31. Bag and shaped artifacts
+
+Each feature's starting scope, open questions and needed assets: [docs/roadmap.md](../docs/roadmap.md).
 
 Current status and handoff notes: [docs/progress.md](../docs/progress.md), imported below.
 

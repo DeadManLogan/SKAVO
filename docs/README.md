@@ -5,6 +5,7 @@ How the game is built and why. Code is the source of truth. If a doc disagrees w
 | Doc | Covers |
 |---|---|
 | [progress.md](progress.md) | Roadmap status, open questions, per-feature handoff notes |
+| [roadmap.md](roadmap.md) | Post-MVP plan by version: each feature's starting scope, open questions, needed assets, parked ideas |
 | [architecture.md](architecture.md) | Folder layout, logic/rendering split, data-driven content, node communication |
 | [project-setup.md](project-setup.md) | Display, stretch and rendering settings and why they were chosen |
 | [grid.md](grid.md) | `DigGrid`, cell coordinates, artifact burial, closest-artifact hint, tile rendering, DigSite settings |
