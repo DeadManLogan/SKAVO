@@ -1,10 +1,18 @@
 [gd_scene format=3 uid="uid://dpqj1427ecs85"]
 
 [ext_resource type="Script" uid="uid://blqoaudt2gfu5" path="res://scripts/tile.gd" id="1_3dk36"]
+[ext_resource type="Shader" uid="uid://creyqq3rhn4wn" path="res://shaders/tile_flash.gdshader" id="1_jy7pm"]
 [ext_resource type="Texture2D" uid="uid://byuclux3qqcih" path="res://art/terrain/terrain.png" id="1_ywnoi"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q7utx"]
+resource_local_to_scene = true
+shader = ExtResource("1_jy7pm")
+shader_parameter/flash_amount = 0.0
+
 [node name="Tile" type="Sprite2D" unique_id=1372030660]
+material = SubResource("ShaderMaterial_q7utx")
 texture = ExtResource("1_ywnoi")
 centered = false
 hframes = 8
 script = ExtResource("1_3dk36")
+flash_duration = 1.0

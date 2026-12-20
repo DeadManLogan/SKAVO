@@ -20,7 +20,12 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 - A hover highlight on the cell under the cursor (code).
 - Subtle cell edges, and more dirt variants so the field looks less repetitive. New variants are frames appended to `terrain.png`, with no code change (see [grid.md](grid.md)).
 - Candidate: the pit walls deferred in feature 10 (see [grid.md](grid.md#pit-walls-after-the-mvp)), if dug areas still read poorly.
-- Needs: highlight and edge art, more dirt frames.
+- Dig animation: the soil clears off the dug tile over a few frames instead of switching to the dug frame at once. On a find, the artifact's find frame is revealed at the end of the animation.
+  - Timed to the dig sound's "out" phase, the crackle that thins out as dirt crumbles off the blade (see [sound-brief.md](sound-brief.md#digwav)).
+  - The find chime and the find popup move from the moment of the dig to the end of the animation, so the reveal is the payoff. Until then (feature 13) they fire at the moment of the dig.
+  - Decide the hit flash from feature 13: keep it as the dig's first beat, or drop it if the animation already gives instant feedback.
+  - Open: can the player dig another tile while one is still animating? Probably yes for empty digs, since the popup already blocks input on finds.
+- Needs: highlight and edge art, more dirt frames, the soil-clearing animation frames.
 
 ### 15. Custom cursor
 - Replace the OS cursor with game cursors: a default (for example a trowel), and a pointing cursor over buttons.

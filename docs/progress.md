@@ -16,7 +16,7 @@
 Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 
 **v0.1: public test build**
-- [ ] 13. Sound effects and hit flash
+- [ ] 13. Sound effects and hit flash (in progress)
 - [ ] 14. Tile clarity
 - [ ] 15. Custom cursor
 - [ ] 16. Collection and saving
@@ -351,3 +351,23 @@ scenes/main.tscn          + RunSummary.dig_again_pressed -> Main; - DigSite arti
 - State that must outlive a run goes in an autoload, not `main.tscn` (see [architecture.md](architecture.md#a-run-is-the-main-scene)).
 
 **Next feature needs to know:** the MVP roadmap is done. Post-MVP features from CLAUDE.md's out-of-scope list (rarity, terrains, tools, collection, saving, audio, menus, settings) need a new roadmap first. The collection and saving will be the first autoload, because the reload frees everything in `main.tscn`.
+
+### 13. Sound effects and hit flash (in progress)
+**Goal:** Digging, finding, the run ending and button presses each play a sound, the dug tile flashes white, and a side-panel toggle mutes everything. Running the game, you hear each action and see the flash on every dig.
+
+**Tasks:**
+- [x] 1. Sound brief: `docs/sound-brief.md` for the sound agent.
+- [x] 2. Hit flash: flash shader on `Tile`, tween in `set_dug()`. Each dug tile flashes white and fades.
+- [ ] 3. Asset: `dig.wav`, `find.wav`, `run_end.wav`, `click.wav` in `audio/sfx/`.
+- [ ] 4. `Sfx` autoload, dig and find: dig thud with pitch variation on every dig, chime on top for finds.
+- [ ] 5. Run end and clicks: run-end sound when the summary appears, click on Close and Dig again (not cut off by the reload).
+- [ ] 6. Mute toggle: "Sound: On/Off" button in the side panel, mutes the Master bus, stays muted across Dig again.
+
+**Decisions so far:**
+- 4 sounds, not 5: an empty dig is the plain dig sound, and a find layers a chime on top of it.
+- The run-end sound plays when the summary appears, not on `run_ended`, which fires while a last-dig find popup is still open.
+- An `Sfx` autoload holds the players: it survives `reload_current_scene()`, so the Dig again click isn't cut off. This is the first autoload (the roadmap had planned that for feature 16).
+- Mute is `AudioServer.set_bus_mute()` on Master. It's global, so it survives Dig again. Keeping it between launches needs saving (feature 16).
+- White flash via a small shader, because `modulate` multiplies and can't lighten the dark dug frame to white.
+- The dig sound is the user's "Dig family, soil" v7 take: two phases (push in, crumble off), with a swell instead of a hit. The brief records it as the reference.
+- Sounds come from the user's sound agent via the brief. Files are peak-normalized; the game balances volume per sound and varies pitch for dig and click.

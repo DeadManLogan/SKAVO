@@ -13,6 +13,7 @@ How the game is built and why. Code is the source of truth. If a doc disagrees w
 | [popup.md](popup.md) | Found-artifact popup: scene, blur backdrop, click blocking, `PopupLayer`, `closed` signal |
 | [artifacts.md](artifacts.md) | `Artifact` Resource, loading, adding an artifact, sprite pipeline, blurb voice |
 | [art-brief.md](art-brief.md) | Specs for the pixel-art agent (separate art repo): artifact sprites and list, terrain tile strip |
+| [sound-brief.md](sound-brief.md) | Specs for the sound agent: format, style, the 4 sound effects |
 
 New system, new doc: when a feature adds a system that needs explaining (artifacts, hints, run state), add a doc here and a row to this table.
 
