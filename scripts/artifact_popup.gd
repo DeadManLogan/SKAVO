@@ -29,6 +29,7 @@ func show_artifact(artifact: Artifact) -> void:
 
 
 func _on_close_button_pressed() -> void:
+	Sfx.play_click()
 	hide()
 	closed.emit()
 

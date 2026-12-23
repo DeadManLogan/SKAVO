@@ -21,7 +21,7 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 - Subtle cell edges, and more dirt variants so the field looks less repetitive. New variants are frames appended to `terrain.png`, with no code change (see [grid.md](grid.md)).
 - Candidate: the pit walls deferred in feature 10 (see [grid.md](grid.md#pit-walls-after-the-mvp)), if dug areas still read poorly.
 - Dig animation: the soil clears off the dug tile over a few frames instead of switching to the dug frame at once. On a find, the artifact's find frame is revealed at the end of the animation.
-  - Timed to the dig sound's "out" phase, the crackle that thins out as dirt crumbles off the blade (see [sound-brief.md](sound-brief.md#digwav)).
+  - Timed to the dig sound's "out" phase, the crackle that thins out as dirt crumbles off the blade (see [sound-brief.md](sound-brief.md#dig_soilwav)).
   - The find chime and the find popup move from the moment of the dig to the end of the animation, so the reveal is the payoff. Until then (feature 13) they fire at the moment of the dig.
   - Decide the hit flash from feature 13: keep it as the dig's first beat, or drop it if the animation already gives instant feedback.
   - Open: can the player dig another tile while one is still animating? Probably yes for empty digs, since the popup already blocks input on finds.
@@ -35,7 +35,7 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 
 ### 16. Collection and saving
 - A collection screen: the artifacts in a grid. Found ones show their sprite and open their name, era and blurb. Unfound ones show a silhouette or "?".
-- Saving: the set of found artifacts persists between sessions, in `user://`. This is the first autoload, because restart reloads `main.tscn` (see [architecture.md](architecture.md#a-run-is-the-main-scene)).
+- Saving: the set of found artifacts persists between sessions, in `user://`. It needs an autoload, because restart reloads `main.tscn`. `Sfx` (feature 13) is the first one and shows the pattern (see [architecture.md](architecture.md#autoloads-only-for-what-outlives-the-scene)). The mute state can be saved alongside, so it survives a relaunch.
 - A "New!" tag in the find popup the first time an artifact is found.
 - Open: how the player reaches the collection before the title menu exists (feature 17). Likely a temporary button on the run summary.
 - Open: count per artifact (found 3 times) or found/not found only.
@@ -127,5 +127,5 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 
 ## Parked
 - **Music:** nice for a hobby game, but not needed for the test.
-- **Settings menu:** the mute toggle covers v0.1. Revisit when there's more than one setting.
+- **Settings menu:** the mute toggle covers v0.1. Revisit when there's more than one setting (for example music volume, or separate SFX and music control). Likely a pause/options panel reachable from the dig site, and the mute toggle moves into it from the side panel. The move is cheap: the mute logic is in `Sfx` (`is_muted()`, `set_muted()`), so only the button and its handler in Main move (see [audio.md](audio.md)).
 - **Fantasy items:** see feature 25.

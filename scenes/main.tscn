@@ -52,8 +52,18 @@ visible = false
 [node name="RunSummary" parent="PopupLayer" unique_id=2023038652 instance=ExtResource("4_jyhfs")]
 visible = false
 
+[node name="MuteButton" type="Button" parent="." unique_id=885457021]
+offset_left = 340.0
+offset_top = 278.0
+offset_right = 417.0
+offset_bottom = 309.0
+focus_mode = 0
+toggle_mode = true
+text = "Sound: On"
+
 [connection signal="artifact_found" from="DigSite" to="." method="_on_dig_site_artifact_found"]
 [connection signal="digs_left_changed" from="DigSite" to="." method="_on_dig_site_digs_left_changed"]
 [connection signal="hint_changed" from="DigSite" to="." method="_on_dig_site_hint_changed"]
 [connection signal="run_ended" from="DigSite" to="." method="_on_dig_site_run_ended"]
 [connection signal="dig_again_pressed" from="PopupLayer/RunSummary" to="." method="_on_run_summary_dig_again_pressed"]
+[connection signal="toggled" from="MuteButton" to="." method="_on_mute_button_toggled"]

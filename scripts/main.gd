@@ -4,6 +4,7 @@ extends Node2D
 @onready var _digs_label: Label = $DigsLabel
 @onready var _run_over_label: Label = $RunOverLabel
 @onready var _hint_label: Label = $HintLabel
+@onready var _mute_button: Button = $MuteButton
 @onready var _artifact_popup: ArtifactPopup = $PopupLayer/ArtifactPopup
 @onready var _run_summary: RunSummary = $PopupLayer/RunSummary
 
@@ -14,6 +15,9 @@ func _ready() -> void:
 	get_window().min_size = get_window().content_scale_size
 	# Children are ready before their parent, so DigSite's grid already exists here.
 	_show_digs_left(_dig_site.grid.digs_left())
+	# After Dig again, the button is new but the mute state isn't. No signal, so no click on load.
+	_mute_button.set_pressed_no_signal(Sfx.is_muted())
+	_show_mute_state(Sfx.is_muted())
 
 
 func _on_dig_site_digs_left_changed(digs_left: int) -> void:
@@ -42,6 +46,18 @@ func _on_dig_site_artifact_found(artifact: Artifact, _cell: Vector2i) -> void:
 
 func _on_dig_site_hint_changed(distance: int) -> void:
 	_hint_label.text = _hint_text(distance)
+
+
+# Pressed means muted.
+func _on_mute_button_toggled(toggled_on: bool) -> void:
+	# Click before muting, so unmuting is confirmed by sound. Muting cuts its own click off at once.
+	Sfx.play_click()
+	Sfx.set_muted(toggled_on)
+	_show_mute_state(toggled_on)
+
+
+func _show_mute_state(muted: bool) -> void:
+	_mute_button.text = "Sound: Off" if muted else "Sound: On"
 
 
 func _show_digs_left(digs_left: int) -> void:

@@ -3,7 +3,7 @@
 When a dig finds an artifact, a window opens in the middle of the screen with the artifact's sprite, name, era and blurb. The game behind it is blurred and darkened and can't be clicked until **Close** is pressed.
 
 ## Flow
-`DigSite.artifact_found(artifact, cell)` → `Main._on_dig_site_artifact_found` → `ArtifactPopup.show_artifact(artifact)`, which fills the fields and calls `show()`. Close's `pressed` signal → `_on_close_button_pressed` → `hide()`, then emits `closed`. Main waits for `closed` before showing the run summary after a last-dig find (see [run.md](run.md#run-end-summary)). The popup is one reused node: it's hidden in `main.tscn` and never freed.
+`DigSite.artifact_found(artifact, cell)` → `Main._on_dig_site_artifact_found` → `ArtifactPopup.show_artifact(artifact)`, which fills the fields and calls `show()`. Close's `pressed` signal → `_on_close_button_pressed` → plays the click (`Sfx.play_click()`), `hide()`, then emits `closed`. Main waits for `closed` before showing the run summary after a last-dig find (see [run.md](run.md#run-end-summary)). The popup is one reused node: it's hidden in `main.tscn` and never freed.
 
 ## Scene (`scenes/artifact_popup.tscn`, `scripts/artifact_popup.gd`)
 ```

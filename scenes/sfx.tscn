@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://dbik2l0b5mj8s"]
+
+[ext_resource type="Script" uid="uid://b28lp5wm6muua" path="res://scripts/sfx.gd" id="1_2okqn"]
+[ext_resource type="AudioStream" uid="uid://dfg00r8h73eah" path="res://audio/sfx/dig_soil.wav" id="2_agiar"]
+[ext_resource type="AudioStream" uid="uid://dkpbsd4at8ney" path="res://audio/sfx/find.wav" id="3_g4ugh"]
+[ext_resource type="AudioStream" uid="uid://d0imkf6aeni3m" path="res://audio/sfx/run_end.wav" id="4_agiar"]
+[ext_resource type="AudioStream" uid="uid://by7pxam5myjtg" path="res://audio/sfx/click.wav" id="5_g4ugh"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_wbsoo"]
+random_pitch = 1.096825
+streams_count = 1
+stream_0/stream = ExtResource("2_agiar")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_agiar"]
+random_pitch = 1.096825
+streams_count = 1
+stream_0/stream = ExtResource("5_g4ugh")
+
+[node name="Sfx" type="Node" unique_id=1393072313]
+script = ExtResource("1_2okqn")
+
+[node name="Dig" type="AudioStreamPlayer" parent="." unique_id=1416043283]
+stream = SubResource("AudioStreamRandomizer_wbsoo")
+volume_db = -6.0
+max_polyphony = 3
+
+[node name="Find" type="AudioStreamPlayer" parent="." unique_id=1103080284]
+stream = ExtResource("3_g4ugh")
+volume_db = -3.0
+
+[node name="RunEnd" type="AudioStreamPlayer" parent="." unique_id=1603008396]
+stream = ExtResource("4_agiar")
+volume_db = -3.0
+
+[node name="Click" type="AudioStreamPlayer" parent="." unique_id=1907383742]
+stream = SubResource("AudioStreamRandomizer_agiar")
+volume_db = -12.0

@@ -25,9 +25,12 @@ func show_summary(found: Array[Artifact], buried_count: int) -> void:
 		_finds.add_child(_make_find_icon(artifact))
 	_finds.visible = not found.is_empty()
 	show()
+	Sfx.play_run_end()
 
 
 func _on_dig_again_button_pressed() -> void:
+	# Sfx is an autoload, so the click keeps playing through Main's scene reload.
+	Sfx.play_click()
 	dig_again_pressed.emit()
 
 

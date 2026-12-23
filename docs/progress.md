@@ -16,7 +16,7 @@
 Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 
 **v0.1: public test build**
-- [ ] 13. Sound effects and hit flash (in progress)
+- [x] 13. Sound effects and hit flash
 - [ ] 14. Tile clarity
 - [ ] 15. Custom cursor
 - [ ] 16. Collection and saving
@@ -352,22 +352,37 @@ scenes/main.tscn          + RunSummary.dig_again_pressed -> Main; - DigSite arti
 
 **Next feature needs to know:** the MVP roadmap is done. Post-MVP features from CLAUDE.md's out-of-scope list (rarity, terrains, tools, collection, saving, audio, menus, settings) need a new roadmap first. The collection and saving will be the first autoload, because the reload frees everything in `main.tscn`.
 
-### 13. Sound effects and hit flash (in progress)
-**Goal:** Digging, finding, the run ending and button presses each play a sound, the dug tile flashes white, and a side-panel toggle mutes everything. Running the game, you hear each action and see the flash on every dig.
+### 13. Sound effects and hit flash
+**Built:** Every dig plays a soil sound (slightly different pitch each time) and flashes the tile white. A find adds a cornu (Roman horn) call. The summary opens with a closing horn call, and Close, Dig again and the mute button tap. A "Sound: On/Off" button at the bottom of the side panel mutes everything, and the mute stays on across Dig again.
 
-**Tasks:**
-- [x] 1. Sound brief: `docs/sound-brief.md` for the sound agent.
-- [x] 2. Hit flash: flash shader on `Tile`, tween in `set_dug()`. Each dug tile flashes white and fades.
-- [ ] 3. Asset: `dig.wav`, `find.wav`, `run_end.wav`, `click.wav` in `audio/sfx/`.
-- [ ] 4. `Sfx` autoload, dig and find: dig thud with pitch variation on every dig, chime on top for finds.
-- [ ] 5. Run end and clicks: run-end sound when the summary appears, click on Close and Dig again (not cut off by the reload).
-- [ ] 6. Mute toggle: "Sound: On/Off" button in the side panel, mutes the Master bus, stays muted across Dig again.
+**Structure:**
+```
+audio/sfx/                      dig_soil.wav, find.wav, run_end.wav, click.wav (+ .import)
+scenes/sfx.tscn, scripts/sfx.gd new: Sfx autoload (Node) > Dig, Find, RunEnd, Click (AudioStreamPlayer);
+                                play_dig/find/run_end/click(), is_muted(), set_muted(), MASTER_BUS
+shaders/tile_flash.gdshader     new: blends toward white by flash_amount
+scripts/tile.gd                 + @export flash_duration, _flash() tween in set_dug()
+scenes/tile.tscn                + ShaderMaterial (tile_flash, Local To Scene); flash_duration 0.2
+scripts/dig_site.gd             + Sfx.play_dig() / play_find() in _try_dig
+scripts/artifact_popup.gd       + click on Close
+scripts/run_summary.gd          + run-end sound in show_summary(), click on Dig again
+scripts/main.gd                 + _mute_button, _on_mute_button_toggled(), _show_mute_state(); _ready() syncs the button
+scenes/main.tscn                + MuteButton (340, 278, toggle, Focus Mode None); toggled → Main
+project.godot                   + autoload Sfx
+docs/audio.md, sound-brief.md   new
+```
 
-**Decisions so far:**
-- 4 sounds, not 5: an empty dig is the plain dig sound, and a find layers a chime on top of it.
-- The run-end sound plays when the summary appears, not on `run_ended`, which fires while a last-dig find popup is still open.
-- An `Sfx` autoload holds the players: it survives `reload_current_scene()`, so the Dig again click isn't cut off. This is the first autoload (the roadmap had planned that for feature 16).
-- Mute is `AudioServer.set_bus_mute()` on Master. It's global, so it survives Dig again. Keeping it between launches needs saving (feature 16).
-- White flash via a small shader, because `modulate` multiplies and can't lighten the dark dug frame to white.
-- The dig sound is the user's "Dig family, soil" v7 take: two phases (push in, crumble off), with a swell instead of a hit. The brief records it as the reference.
-- Sounds come from the user's sound agent via the brief. Files are peak-normalized; the game balances volume per sound and varies pitch for dig and click.
+**Decisions:**
+- 4 sounds: an empty dig is the plain dig sound, and a find layers the cornu on top. Sounds come from the user's sound agent via [sound-brief.md](sound-brief.md), which records each final design. The find and run-end sounds are a cornu in C, so the rewards sound like the era.
+- `Sfx` is a scene autoload: it survives `reload_current_scene()` (the Dig again click isn't cut off), and volume, pitch and polyphony are set per player in the Inspector. It's the first autoload.
+- Pitch variation via `AudioStreamRandomizer`, not `pitch_scale`, which would bend sounds still playing.
+- Each sound is played by the script that owns the moment. The run-end sound plays in `show_summary()`, not on `run_ended`, so it never overlaps a last-dig find.
+- Mute is `AudioServer.set_bus_mute()` on Master: global, so it survives Dig again with no state of its own. It resets on relaunch until saving (16).
+- White flash via a shader, because `modulate` can't lighten. A material per tile (Local To Scene), because canvas shaders have no instance uniforms.
+- The dig file is `dig_soil.wav`, leaving room for other soil types with terrain layers (v0.3).
+- The dig animation (soil clearing, the find revealed at the end) was added to feature 14. The mute moves to a pause/options panel once there's a second setting (roadmap, Parked).
+
+**Next feature needs to know (14, tile clarity):**
+- The dig animation goes in `Tile.set_dug()`. When it lands, move `Sfx.play_find()` and the `artifact_found` emit (which opens the popup) to the end of the animation, and decide whether the hit flash stays. Time the animation to the "out" phase of `dig_soil.wav` (0.44 s).
+- `tile.tscn` now has a ShaderMaterial. A hover highlight or edges drawn on the tile itself can extend `tile_flash.gdshader`, or be a separate overlay node.
+- Register an autoload before writing code that uses it, and check `git diff` on scenes for lost `[connection]` lines before committing: a scene saved while one of its scripts doesn't compile loses that script's connections (it happened in this feature, see [audio.md](audio.md#pitfall-register-an-autoload-before-code-uses-it)).

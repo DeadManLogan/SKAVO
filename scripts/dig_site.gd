@@ -48,8 +48,10 @@ func _try_dig(cell: Vector2i) -> void:
 		return
 	var artifact := grid.artifact_at(cell)
 	_tiles[cell].set_dug(artifact != null)
+	Sfx.play_dig()
 	# Emitted before run_ended, so a find on the last dig is reported while the run is still on.
 	if artifact:
+		Sfx.play_find()
 		artifact_found.emit(artifact, cell)
 	digs_left_changed.emit(grid.digs_left())
 	hint_changed.emit(grid.closest_unfound_distance(cell))

@@ -24,6 +24,8 @@ Main owns the side-panel labels and updates them from DigSite's signals:
 - `RunOverLabel` at (340, 80): `"Out of digs"`, hidden in the scene and shown on `run_ended`. It stays visible, blurred, behind the summary.
 - `HintLabel` at (340, 108): `"Nearest artifact: N tile(s) away"` ("tile" for 1), or `"Nothing left to find"` for `NO_ARTIFACT`, set on `hint_changed` via `_hint_text()`. It's empty in the scene, so it shows nothing until the first dig. Distance 0 can't happen, because the cell just dug is already dug. How the distance is computed: [grid.md](grid.md#closest-artifact-hint).
 
+- `MuteButton` at (340, 278), its bottom edge level with the grid's bottom (y 308): a toggle button, "Sound: On" / "Sound: Off", pressed means muted. Focus Mode = None, so it doesn't keep a focus box after a click or toggle on Space. `_ready()` syncs it with `Sfx.is_muted()`, because the mute outlives the reload. How muting works: [audio.md](audio.md#mute).
+
 Labels default to Mouse Filter = Ignore, and the side panel (x 308–640) doesn't overlap the grid, so none of the labels affect clicks.
 
 Finds are shown in the found-artifact popup, not in the side panel. Main forwards `artifact_found` to it. See [popup.md](popup.md).
@@ -31,7 +33,7 @@ Finds are shown in the found-artifact popup, not in the side panel. Main forward
 ## Run-end summary (`scenes/run_summary.tscn`, `scripts/run_summary.gd`)
 When the run ends, a window opens over the blurred dig site: "The dig is over", a count line and the sprites of the finds.
 
-**Flow:** `run_ended` → `Main._on_dig_site_run_ended` shows `RunOverLabel`, then, if the artifact popup is still open (a find on the last dig), `await _artifact_popup.closed`. It then calls `RunSummary.show_summary(grid.found_artifacts(), grid.buried_count())`. The `await` pauses only Main's handler. `DigSite`'s `emit()` returns as soon as the handler pauses, so nothing else waits.
+**Flow:** `run_ended` → `Main._on_dig_site_run_ended` shows `RunOverLabel`, then, if the artifact popup is still open (a find on the last dig), `await _artifact_popup.closed`. It then calls `RunSummary.show_summary(grid.found_artifacts(), grid.buried_count())`, which shows the window and plays the run-end sound, so the closing horn call never overlaps a find's. The `await` pauses only Main's handler. `DigSite`'s `emit()` returns as soon as the handler pauses, so nothing else waits.
 
 **Content:**
 - Count line: `"You found N of M artifacts"`, or `"Nothing found this time."` when N is 0. N counts finds, not kinds: a duplicate counts twice, which matches the popups the player saw. M is `buried_count()`, so the player sees how much was left in the ground.
@@ -40,7 +42,7 @@ When the run ends, a window opens over the blurred dig site: "The dig is over", 
 
 **Scene:** `RunSummary` (ColorRect, Full Rect, screen_blur material, Mouse Filter = Stop) > CenterContainer > Card (PanelContainer) > MarginContainer (12) > VBoxContainer (8) > TitleLabel, %CountLabel, %Finds. It's built like the popup and blocks digging the same way. See [popup.md](popup.md#reuse-run-summary).
 
-**Dig again:** `DigAgainButton`, centered below `%Finds`. Its `pressed` is connected to `RunSummary._on_dig_again_button_pressed()`, which emits `dig_again_pressed`. Main listens to that signal and [restarts](#restart). The summary passes the press on as its own signal so Main doesn't connect into the instanced scene's children (that would need Editable Children), the same way `ArtifactPopup` passes on `closed`.
+**Dig again:** `DigAgainButton`, centered below `%Finds`. Its `pressed` is connected to `RunSummary._on_dig_again_button_pressed()`, which plays the click and emits `dig_again_pressed`. The click keeps playing through the reload because `Sfx` is an autoload. Main listens to that signal and [restarts](#restart). The summary passes the press on as its own signal so Main doesn't connect into the instanced scene's children (that would need Editable Children), the same way `ArtifactPopup` passes on `closed`.
 
 ## Restart
 `Main._on_run_summary_dig_again_pressed()` calls `get_tree().reload_current_scene()`. Godot frees the whole running `main.tscn` and builds it again from the file, as if F5 had just been pressed, so every `_ready()` runs again:
@@ -53,7 +55,7 @@ The artifact definitions (`.tres`) are the pool to draw from, not run state, so 
 
 **Why reload instead of resetting each piece:** a reset by hand is a checklist (new grid, re-bury, tiles back to dirt, each label and popup back to its start state), and anything added to the run later needs a line on it. Forgetting one leaks state into the next run, for example a hint shown before the first dig. A reload has no checklist, because the scene file is the starting state. That's also the common engine pattern for restarting a level (`SceneManager.LoadScene` on the current scene in Unity). Games reset in place mainly when a reload is slow or visible, and this scene loads instantly.
 
-**Consequence:** anything that must outlive a run, such as the post-MVP collection or saves, can't live in `main.tscn`. It goes in an autoload, which Godot keeps across scene reloads.
+**Consequence:** anything that must outlive a run can't live in `main.tscn`. It goes in an autoload, which Godot keeps across scene reloads. `Sfx` is the first ([audio.md](audio.md)), and the collection and saves (feature 16) will be the next.
 
 ## Balance
 Two numbers set how generous a run is: `DigSite.dig_limit` (12) and `DigSite.artifacts_per_run` (10, on 64 cells). Both are `@export`, so they can be tuned in the Inspector. Digging at random finds 12 × 10/64 ≈ 1.9 artifacts per run. The goal is that every run finds something and clearing the site is rare.

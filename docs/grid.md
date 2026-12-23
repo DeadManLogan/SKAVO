@@ -65,13 +65,20 @@ The strip is a row of `SIZE` x `SIZE` frames. The fixed frames come first, then 
 | 2 and up | `FIRST_DIRT_FRAME` | Undug dirt variants |
 
 - `_ready()` sets `hframes` from the texture's width (`width / SIZE`), then picks a random dirt frame. Adding a dirt variant only means re-exporting the PNG with an extra frame at the end. No code or scene change is needed. The `hframes` saved in `tile.tscn` is only for the editor preview.
-- `set_dug(has_find: bool)` switches to the find or dug frame. The frame only controls the look. `DigGrid` holds the real state.
+- `set_dug(has_find: bool)` switches to the find or dug frame and plays the hit flash. The frame only controls the look. `DigGrid` holds the real state.
 - `@warning_ignore("integer_division")` silences GDScript's warning for `int / int`. The division is meant to drop the remainder, and the strip's width is always a multiple of 32 anyway.
 - Neighboring dug tiles merge into one pit, because the dug frame is plain and seamless. Pit walls are planned for later (see [Pit walls](#pit-walls-after-the-mvp)).
 
 The tile on the grid shows a generic find frame, not the found artifact's sprite. Artifact sprites are 64x64 (see [artifacts.md](artifacts.md#sprites)) and don't fit a 32 px tile without downscaling, which pixel art can't take. The popup is where the artifact itself is shown.
 
 `Tile.SIZE` is the single source of truth for tile size.
+
+### Hit flash (`shaders/tile_flash.gdshader`)
+Every dug tile flashes white and fades back over `flash_duration` (`@export` on Tile, 0.2 s in `tile.tscn`). The shader blends the tile toward white by `flash_amount` (0 = normal, 1 = solid white), and `_flash()` sets it to 1 and tweens it to 0.
+
+- A shader, not `modulate`: `modulate` multiplies the colors, so it can only darken. It can't turn the dark dug frame white.
+- The ShaderMaterial in `tile.tscn` has **Local To Scene** on, so each of the 64 instances gets its own copy and only the dug tile flashes. Without it, all tiles share one material and the whole grid flashes. Canvas shaders have no per-instance uniforms, so a material per tile is the way to do it, and 64 materials cost nothing here.
+- On a find, the popup opens at once, so the flash happens under the blur. The planned dig animation (roadmap feature 14) decides whether the flash stays.
 
 ## DigSite (`scripts/dig_site.gd`, `scenes/dig_site.tscn`)
 A `Node2D` that owns a `DigGrid` and spawns one Tile per cell in `_ready()`. The tiles exist only at runtime: the saved scene is just the root node, and you can see the tiles in the Remote scene tree while the game runs.
@@ -95,7 +102,7 @@ To test finds quickly, raise **Artifacts Per Run** (up to 64) in the Inspector, 
 The helpers work in local space, not global, because DigSite is offset in Main. Moving DigSite doesn't affect them.
 
 ### Digging
-`_unhandled_input` takes left mouse **presses** (not releases, so a click can't be dragged onto another tile). It converts the click with `local_to_cell(make_input_local(event).position)` and calls `_try_dig(cell)`. When `grid.dig(cell)` returns `true`, `_try_dig` looks up `grid.artifact_at(cell)` and calls `set_dug(artifact != null)` on the tile. It emits `artifact_found(artifact, cell)` if there was one, then `digs_left_changed(digs_left)`, then `hint_changed(grid.closest_unfound_distance(cell))`, then `run_ended` if that was the last dig (see [run.md](run.md) for why that order). A failed dig emits nothing.
+`_unhandled_input` takes left mouse **presses** (not releases, so a click can't be dragged onto another tile). It converts the click with `local_to_cell(make_input_local(event).position)` and calls `_try_dig(cell)`. When `grid.dig(cell)` returns `true`, `_try_dig` looks up `grid.artifact_at(cell)`, calls `set_dug(artifact != null)` on the tile and plays `Sfx.play_dig()`, plus `Sfx.play_find()` on a find (see [audio.md](audio.md)). It emits `artifact_found(artifact, cell)` if there was one, then `digs_left_changed(digs_left)`, then `hint_changed(grid.closest_unfound_distance(cell))`, then `run_ended` if that was the last dig (see [run.md](run.md) for why that order). A failed dig emits nothing.
 
 A find isn't stored anywhere: it's a cell that's both buried and dug, the same way `digs_left()` is derived from `_dug`. Unfound artifacts are the buried cells that aren't dug.
 

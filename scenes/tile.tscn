@@ -15,4 +15,4 @@ texture = ExtResource("1_ywnoi")
 centered = false
 hframes = 8
 script = ExtResource("1_3dk36")
-flash_duration = 1.0
+flash_duration = 0.2
