@@ -25,12 +25,12 @@ Each sound is played by the script that owns its moment, by calling the autoload
 
 | Sound | Called from | Moment |
 |---|---|---|
-| Dig | `DigSite._try_dig()` | Every successful dig, next to the tile's hit flash |
-| Find | `DigSite._try_dig()` | A dig with an artifact, on top of the dig sound, just before `artifact_found` |
+| Dig | `DigSite._try_dig()` | Every successful dig, at the click, with the start of the dig animation |
+| Find | `DigSite._reveal()` | A dig with an artifact, when the dig animation ends and the find appears, just before `artifact_found` |
 | Run end | `RunSummary.show_summary()` | The summary opens. Not on `run_ended`: on a last-dig find that fires while the find popup is still open, and Main's `await` already makes `show_summary()` the right moment |
 | Click | `ArtifactPopup._on_close_button_pressed()`, `RunSummary._on_dig_again_button_pressed()`, `Main._on_mute_button_toggled()` | A button press |
 
-DigSite stays UI-free: sound isn't UI, and keeping the dig sounds next to the flash puts all dig feedback in one place. When the planned dig animation lands (roadmap feature 14), the find sound and the popup move to the end of the animation.
+DigSite stays UI-free: sound isn't UI, and keeping the dig sounds next to the dig animation puts all dig feedback in one place. The dig animation lasts as long as the dig sound (0.44 s), so the find horn starts as the dig sound ends and the find appears (see [grid.md](grid.md#dig-animation)).
 
 ## Mute
 `Sfx.set_muted(muted)` and `Sfx.is_muted()` mute the **Master** bus with `AudioServer.set_bus_mute()`. Every player is on Master, so this silences everything.

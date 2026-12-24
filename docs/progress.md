@@ -17,7 +17,7 @@ Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 
 **v0.1: public test build**
 - [x] 13. Sound effects and hit flash
-- [ ] 14. Tile clarity
+- [x] 14. Tile clarity
 - [ ] 15. Custom cursor
 - [ ] 16. Collection and saving
 - [ ] 17. Title menu
@@ -386,3 +386,34 @@ docs/audio.md, sound-brief.md   new
 - The dig animation goes in `Tile.set_dug()`. When it lands, move `Sfx.play_find()` and the `artifact_found` emit (which opens the popup) to the end of the animation, and decide whether the hit flash stays. Time the animation to the "out" phase of `dig_soil.wav` (0.44 s).
 - `tile.tscn` now has a ShaderMaterial. A hover highlight or edges drawn on the tile itself can extend `tile_flash.gdshader`, or be a separate overlay node.
 - Register an autoload before writing code that uses it, and check `git diff` on scenes for lost `[connection]` lines before committing: a scene saved while one of its scripts doesn't compile loses that script's connections (it happened in this feature, see [audio.md](audio.md#pitfall-register-an-autoload-before-code-uses-it)).
+
+### 14. Tile clarity
+**Built:** Corner brackets follow the mouse over cells that can be dug. The dirt has 10 variants with a faint edge line, and no variant touches itself. A dig plays a 5-frame soil-clearing animation (0.44 s), and only then come the find frame, the horn, the popup and the hint. The white hit flash from feature 13 is gone.
+
+**Structure:**
+```
+art/terrain/terrain.png         256x32 -> 384x32: 0 dug, 1 find, 2-11 dirt (with cell edge)
+art/terrain/dig_soil.png        new: 160x32, 5 animation frames
+art/ui/tile_highlight.png       new: 32x32 corner brackets
+scripts/grid/dig_grid.gd        + can_dig(cell), used by dig() and the highlight
+scripts/tile.gd                 set_dug() -> play_dig(has_find); + signal dig_finished, @export dig_strip, dig_duration,
+                                dirt_variant_count(), set_dirt_variant(); - _flash(), flash_duration
+scripts/dig_site.gd             + _highlight, _update_highlight(), _event_cell(), _digging, _reveal(), _pick_dirt_variant()
+scenes/dig_site.tscn            + Highlight (Sprite2D, hidden, Z Index 1)
+scenes/tile.tscn                + dig_strip; hframes 12; - ShaderMaterial
+shaders/tile_flash.gdshader     removed
+```
+
+**Decisions:**
+- One highlight overlay node, shown only where a click would dig right now. Static, no pulse.
+- Cell edges are baked into the dirt frames (1 px, right and bottom, own palette colour). Dug frames have none, so pits still merge. A survey string grid was turned down (see [grid.md](grid.md#cell-edges)).
+- The animation is its own strip, because `terrain.png` counts its dirt variants from its width.
+- `digs_left_changed` fires at the click. `artifact_found`, `hint_changed` and `run_ended` fire when the animation ends, in that order, so Main didn't change.
+- No digging while a tile animates: the next hint only arrives at the end, and two finds can't race for the popup.
+- Hit flash removed: the animation gives instant feedback by itself, and the flash washed out its first two frames.
+- Still deferred: pit walls, and a spoil spray overlay (`dig_spoil.png`) if digging ever feels flat.
+
+**Next feature needs to know (15, custom cursor):**
+- The highlight already shows which cells can be dug, so a separate cursor over dug cells is probably unnecessary.
+- `DigSite._digging` is true during the animation, if the cursor should react to a dig.
+- The brackets sit at the cell's border. Check that the cursor art reads next to them. The art agent suggested a trowel.

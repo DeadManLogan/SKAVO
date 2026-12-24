@@ -33,9 +33,13 @@ func digs_left() -> int:
 	return dig_limit - _dug.size()
 
 
+func can_dig(cell: Vector2i) -> bool:
+	return digs_left() > 0 and is_in_bounds(cell) and not is_dug(cell)
+
+
 # Returns false when nothing was dug, so the caller only reacts to real digs.
 func dig(cell: Vector2i) -> bool:
-	if digs_left() <= 0 or not is_in_bounds(cell) or is_dug(cell):
+	if not can_dig(cell):
 		return false
 	_dug[cell] = true
 	return true
