@@ -122,3 +122,25 @@ Drawn over the undug cell under the mouse, so the player can see which cell a cl
 - **Reads on every dirt variant** at a glance, and covers the cell edge line where they overlap. A pale warm color fits the palette.
 - **Not like the find.** The find is a pale shape in the middle of a dug cell, so keep the highlight at the cell's border and out of the middle.
 - **Static, one frame.** It already moves with the mouse, and a pulse on a 1 px border reads as jitter at 2x or 3x. The existing corner brackets fit: retune them against the new edge line and variants.
+
+## Mouse cursors (`cursor_default.png`, `cursor_pointer.png`)
+These replace the system mouse cursor everywhere in the game: over the dirt, the dug ground, the dark side panel and the popups.
+
+**Status:** both drawn (2026-12-24), in `art/ui/`.
+
+| File | Shown | Content | Click point (x, y) | Drawn size |
+|---|---|---|---|---|
+| `cursor_default.png` | Everywhere by default | An archaeologist's pointing trowel, lying diagonally: the tip of the blade at the top left, the handle toward the bottom right | **(0, 0)** | 24x24 px |
+| `cursor_pointer.png` | Over buttons | A gloved right hand seen from the back, index finger pointing up: a golden suede work glove with a blue wrist band | **(6, 0)** | 20x22 px |
+
+The click points are in 1x pixels. When the game scales a cursor up, multiply its click point by the same factor: at 3x, (6, 0) becomes (18, 0).
+
+- **Files:** two separate PNGs in `art/ui/`, each on a 32x32 canvas with a transparent background (palette slot 0), at 1x. The game scales them up to match the rest of the art, so don't export them larger. Keep the canvas at 32x32: browsers reject cursor images over 128 px, which is this size at 4x.
+- **Size of the drawing:** about 20–24 px, against the top-left of the canvas. Any bigger and it hides too much of the 32 px tile being aimed at.
+- **The click point is one exact pixel.** On the trowel it's the tip of the blade, which must be an opaque pixel at **(0, 0)**, the canvas's top-left corner. On the glove it's the top of the index fingertip, an opaque pixel at **(6, 0)**. If the glove is ever redrawn, update that number here and in the game. In both cursors the click point is a pixel of the dark outline.
+- **Fully opaque or fully transparent pixels only**, with no drop shadow.
+- **Reads on light and dark:** the cursor passes over tan dirt, dark brown pits and the dark UI. Use a closed 1 px dark outline around lighter fills: a pale steel blade and a warm wooden handle for the trowel, golden suede for the glove. The glove is close to the dirt in color, which is fine because it only shows over buttons. The outline still separates it from a tan button.
+- **Reads next to the hover highlight:** pale corner brackets sit at the border of the tile under the mouse. The dark outline keeps the blade separate from them, and the blade is blue-grey steel rather than the brackets' off-white. The trowel can cover the bottom-right bracket, and the other three stay visible.
+- **Blue marks the player's tools:** the trowel's steel and the glove's wrist band share the same blues, which ties the two together and sets them apart from the warm ancient finds.
+- **One set:** both cursors share the same outline, light from the top left, and similar visual weight, so switching between them doesn't look like a jump in size.
+- **Static, one frame each.** No pressed or digging version.

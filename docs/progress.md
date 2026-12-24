@@ -18,7 +18,7 @@ Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 **v0.1: public test build**
 - [x] 13. Sound effects and hit flash
 - [x] 14. Tile clarity
-- [ ] 15. Custom cursor
+- [x] 15. Custom cursor
 - [ ] 16. Collection and saving
 - [ ] 17. Title menu
 - [ ] 18. UI art pass
@@ -417,3 +417,27 @@ shaders/tile_flash.gdshader     removed
 - The highlight already shows which cells can be dug, so a separate cursor over dug cells is probably unnecessary.
 - `DigSite._digging` is true during the animation, if the cursor should react to a dig.
 - The brackets sit at the cell's border. Check that the cursor art reads next to them. The art agent suggested a trowel.
+
+### 15. Custom cursor
+**Built:** A trowel replaces the system cursor, and a work glove shows over the mute, Close and Dig again buttons. Both scale with the window, so their pixels match the rest of the art.
+
+**Structure:**
+```
+art/ui/cursor_default.png, cursor_pointer.png   new: 32x32, click points (0, 0) and (6, 0)
+scripts/game_cursor.gd                          new: GameCursor autoload: _update_cursors() on window size_changed, _set_cursor()
+project.godot                                   + autoload GameCursor
+scenes/main.tscn, artifact_popup.tscn, run_summary.tscn   buttons: Default Cursor Shape = Pointing Hand
+docs/cursor.md                                  new
+```
+
+**Decisions:**
+- Hardware cursor, with the image enlarged in code by the window's whole-number scale: no lag, and the right pixel size.
+- 32x32 canvas: 128 px at 4x, the usual browser limit. Larger scales and high-DPI screens are checked in the web export (19).
+- An autoload, not `main.gd`: the rescaling has to work in every scene, including the title menu (17).
+- No separate cursor over dug cells, because the highlight already shows where a click digs.
+
+**Next feature needs to know (16, collection and saving):**
+- Every new button, and anything else clickable (such as collection entries), needs **Mouse → Default Cursor Shape = Pointing Hand** set by hand.
+- After registering a new autoload script, run **Project → Reload Current Project** if startup says "can't load from path" (see [cursor.md](cursor.md#pitfall-a-script-created-outside-the-editor)).
+- `Sfx` holds the mute through `is_muted()` / `set_muted()`, if the mute is saved along with the collection.
+- Two questions to settle first, both in [roadmap.md](roadmap.md): how the player reaches the collection before the title menu exists, and whether to count finds per artifact.
