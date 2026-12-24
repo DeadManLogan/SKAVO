@@ -58,6 +58,7 @@ offset_top = 278.0
 offset_right = 417.0
 offset_bottom = 309.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
 toggle_mode = true
 text = "Sound: On"
 

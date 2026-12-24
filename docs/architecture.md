@@ -10,7 +10,7 @@ res://
 ├── data/artifacts/  one .tres per artifact
 ├── shaders/         .gdshader files (screen_blur for the popup and summary backdrops)
 ├── audio/sfx/       sound effects (WAV), specs in sound-brief.md
-└── art/             exported art: artifacts/ (64x64 sprites), terrain/ (tile strip, dig animation strip), ui/ (tile highlight), fonts/ (Alegreya + OFL.txt)
+└── art/             exported art: artifacts/ (64x64 sprites), terrain/ (tile strip, dig animation strip), ui/ (tile highlight, cursors), fonts/ (Alegreya + OFL.txt)
 ```
 Only folders that contain files are tracked by git.
 
@@ -45,6 +45,7 @@ All run state (the `DigGrid`, tiles, labels, popups) lives in `main.tscn`, and "
 An autoload is a node Godot adds above the main scene at startup and keeps across scene reloads, reachable from any script by its name. Use one only for something that must survive "Dig again" or be reachable from every scene. Everything else stays in the scene and talks through signals.
 
 - `Sfx` (`scenes/sfx.tscn`): sound effect players and the mute. It must survive the reload so a click isn't cut off, and every scene plays sounds. Scripts call it directly (`Sfx.play_dig()`): it's a service, not a node in the tree, so the signals rule doesn't apply. See [audio.md](audio.md).
+- `GameCursor` (`scripts/game_cursor.gd`): the mouse cursors, rescaled with the window in every scene. Nothing calls it. See [cursor.md](cursor.md).
 - Next: the collection and saves (feature 16).
 
 Register an autoload before writing code that uses it. A script that references an unregistered autoload doesn't compile, and saving a scene while one of its scripts is broken drops that script's signal connections (see [audio.md](audio.md#pitfall-register-an-autoload-before-code-uses-it)).
@@ -55,6 +56,7 @@ No managers, event buses or state machines until a feature actually needs one, a
 ## Scene tree (current)
 ```
 Sfx (Node)                  autoload, scenes/sfx.tscn: sound effect players, kept across reloads (see audio.md)
+GameCursor (Node)           autoload, scripts/game_cursor.gd: mouse cursors, scaled with the window (see cursor.md)
 Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI, mute button, restart)
 ├── Background (ColorRect)  640x360, #3b2f2a placeholder, Mouse Filter = Ignore
 ├── DigSite (Node2D)        scenes/dig_site.tscn, at (52, 52); signals → Main

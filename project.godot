@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Sfx="*uid://dbik2l0b5mj8s"
+GameCursor="uid://mtileinbf2dn"
 
 [display]
 

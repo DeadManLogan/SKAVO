@@ -12,8 +12,9 @@ How the game is built and why. Code is the source of truth. If a doc disagrees w
 | [run.md](run.md) | Dig limit, run-end signals, side-panel UI, run-end summary, restart |
 | [popup.md](popup.md) | Found-artifact popup: scene, blur backdrop, click blocking, `PopupLayer`, `closed` signal |
 | [audio.md](audio.md) | `Sfx` autoload, where each sound plays, pitch variation, mute, the autoload pitfall |
+| [cursor.md](cursor.md) | `GameCursor` autoload, cursor scaling and click points, the pointing hand over buttons |
 | [artifacts.md](artifacts.md) | `Artifact` Resource, loading, adding an artifact, sprite pipeline, blurb voice |
-| [art-brief.md](art-brief.md) | Specs for the pixel-art agent (separate art repo): artifact sprites and list, terrain tile strip |
+| [art-brief.md](art-brief.md) | Specs for the pixel-art agent (separate art repo): artifact sprites and list, terrain tile strip, hover highlight, mouse cursors |
 | [sound-brief.md](sound-brief.md) | Specs for the sound agent: format, style, and the final design of each sound effect |
 
 New system, new doc: when a feature adds a system that needs explaining (artifacts, hints, run state, audio), add a doc here and a row to this table.
