@@ -23,8 +23,8 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 - Dig animation: the soil clears off the dug tile over a few frames instead of switching to the dug frame at once. On a find, the artifact's find frame is revealed at the end of the animation.
   - Timed to the dig sound's "out" phase, the crackle that thins out as dirt crumbles off the blade (see [sound-brief.md](sound-brief.md#dig_soilwav)).
   - The find chime and the find popup move from the moment of the dig to the end of the animation, so the reveal is the payoff. Until then (feature 13) they fire at the moment of the dig.
-  - Decide the hit flash from feature 13: keep it as the dig's first beat, or drop it if the animation already gives instant feedback.
-  - Open: can the player dig another tile while one is still animating? Probably yes for empty digs, since the popup already blocks input on finds.
+  - The hit flash from feature 13 is removed: the animation already gives instant feedback (see [grid.md](grid.md#dig-animation)).
+  - No digging while a tile animates (see [grid.md](grid.md#digging)).
 - Needs: highlight and edge art, more dirt frames, the soil-clearing animation frames.
 
 ### 15. Custom cursor
@@ -129,3 +129,4 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 - **Music:** nice for a hobby game, but not needed for the test.
 - **Settings menu:** the mute toggle covers v0.1. Revisit when there's more than one setting (for example music volume, or separate SFX and music control). Likely a pause/options panel reachable from the dig site, and the mute toggle moves into it from the side panel. The move is cheap: the mute logic is in `Sfx` (`is_muted()`, `set_muted()`), so only the button and its handler in Main move (see [audio.md](audio.md)).
 - **Fantasy items:** see feature 25.
+- **Survey string grid:** strings and pegs marking out the cells, like a real excavation. Turned down for the cell edges in feature 14. A version with pegs and string around the outside of the site only could fit feature 18 or 29 (see [grid.md](grid.md#cell-edges)).

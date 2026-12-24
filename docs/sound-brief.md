@@ -43,7 +43,7 @@ All four are settled: tuned by ear and delivered. Each section records the final
 It's the most frequent sound in the game and gets pitch-varied, so it must stay neutral and never tiring.
 
 ### `find.wav`
-**Find family, cornu call, v1.** "Something's here!": the payoff of the dig. A planned animation clears the soil off the find, and this plays as the artifact appears. Until the animation exists, it plays together with the dig. A run has 3–4 of these, so it's a signal, not a fanfare.
+**Find family, cornu call, v1.** "Something's here!": the payoff of the dig. It plays when the dig animation ends and the find appears, right as the dig sound ends. A run has 3–4 of these, so it's a signal, not a fanfare.
 - **Notes:** a valveless horn in C, so only natural harmonics: C5 → G5 → C6 (harmonics 4, 6, 8; 523, 784, 1047 Hz), short-short-long like a signal call, landing on C.
 - **Brass tone, additive** (no saw, no drive): a sine plus harmonics 2–6 falling −3/−6/−10/−14/−18 dB. A lowpass opens as each note sounds (brighter = more blare), capped at 4 kHz to stay warm.
 - **Lip scoop:** each note starts about 1 semitone flat and slides up in 25–30 ms, the way a valveless horn speaks. A 12–20 ms attack, no hit.

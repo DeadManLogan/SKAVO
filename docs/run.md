@@ -10,12 +10,12 @@ A run is one attempt at the dig site: a fixed number of digs, then the run ends.
 
 | Signal | Emitted | Listener |
 |---|---|---|
-| `artifact_found(artifact: Artifact, cell: Vector2i)` | After a successful dig on a cell with a buried artifact | `Main._on_dig_site_artifact_found` → `ArtifactPopup.show_artifact()` ([popup.md](popup.md)) |
-| `digs_left_changed(digs_left: int)` | After every successful dig, including the last | `Main._on_dig_site_digs_left_changed` |
-| `hint_changed(distance: int)` | After every successful dig, including the last. `distance` is from the dug cell to the closest unfound artifact, or `DigGrid.NO_ARTIFACT` (-1) | `Main._on_dig_site_hint_changed` |
-| `run_ended` | Right after the dig that brings `digs_left()` to 0 | `Main._on_dig_site_run_ended` → `RunOverLabel`, then the [summary](#run-end-summary) |
+| `digs_left_changed(digs_left: int)` | At the click of every successful dig, including the last | `Main._on_dig_site_digs_left_changed` |
+| `artifact_found(artifact: Artifact, cell: Vector2i)` | When the dig animation ends on a cell with a buried artifact | `Main._on_dig_site_artifact_found` → `ArtifactPopup.show_artifact()` ([popup.md](popup.md)) |
+| `hint_changed(distance: int)` | When the dig animation ends, for every successful dig, including the last. `distance` is from the dug cell to the closest unfound artifact, or `DigGrid.NO_ARTIFACT` (-1) | `Main._on_dig_site_hint_changed` |
+| `run_ended` | When the animation of the dig that brought `digs_left()` to 0 ends | `Main._on_dig_site_run_ended` → `RunOverLabel`, then the [summary](#run-end-summary) |
 
-All four are emitted from `DigSite._try_dig`, in the order of the table. `artifact_found` comes first, so a find on the last dig reaches its listeners before `run_ended` does. That's why the summary has to wait for the popup (see [Run-end summary](#run-end-summary)). Failed digs (already dug, off-grid, no digs left) emit nothing, so `run_ended` fires exactly once per run. The connections are made in the editor and stored in `main.tscn` (see the signals section in [architecture.md](architecture.md)).
+All four are emitted in the order of the table. `digs_left_changed` comes from `DigSite._try_dig` at the click, because spending the dig is the instant feedback. The other three are the dig's result: `_try_dig` waits for the tile's `dig_finished` and calls `_reveal()`, which emits them (see [grid.md](grid.md#dig-animation)). `artifact_found` comes before `run_ended`, so a find on the last dig reaches its listeners first. That's why the summary has to wait for the popup (see [Run-end summary](#run-end-summary)). Failed digs (already dug, off-grid, no digs left) emit nothing, so `run_ended` fires exactly once per run. The connections are made in the editor and stored in `main.tscn` (see the signals section in [architecture.md](architecture.md)).
 
 ## Side-panel UI (`scripts/main.gd`)
 Main owns the side-panel labels and updates them from DigSite's signals:

@@ -8,9 +8,9 @@ res://
 │   ├── grid/        plain GDScript logic classes, no Node dependency
 │   └── artifacts/   Artifact Resource script and its loader
 ├── data/artifacts/  one .tres per artifact
-├── shaders/         .gdshader files (screen_blur for the popup and summary backdrops, tile_flash for the hit flash)
+├── shaders/         .gdshader files (screen_blur for the popup and summary backdrops)
 ├── audio/sfx/       sound effects (WAV), specs in sound-brief.md
-└── art/             exported art: artifacts/ (64x64 sprites), terrain/ (tile strip), fonts/ (Alegreya + OFL.txt)
+└── art/             exported art: artifacts/ (64x64 sprites), terrain/ (tile strip, dig animation strip), ui/ (tile highlight), fonts/ (Alegreya + OFL.txt)
 ```
 Only folders that contain files are tracked by git.
 
@@ -58,7 +58,8 @@ Sfx (Node)                  autoload, scenes/sfx.tscn: sound effect players, kep
 Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI, mute button, restart)
 ├── Background (ColorRect)  640x360, #3b2f2a placeholder, Mouse Filter = Ignore
 ├── DigSite (Node2D)        scenes/dig_site.tscn, at (52, 52); signals → Main
-│   └── Tile x64 (Sprite2D) scenes/tile.tscn, terrain strip frame, tile_flash material (Local To Scene), spawned at runtime
+│   ├── Highlight (Sprite2D) hover brackets, Z Index 1, hidden until the mouse is over a diggable cell
+│   └── Tile x64 (Sprite2D) scenes/tile.tscn, terrain strip frame, spawned at runtime
 ├── Title (Label)           placeholder, at (52, 16)
 ├── DigsLabel (Label)       at (340, 52), "Digs left: N", text set by main.gd
 ├── RunOverLabel (Label)    at (340, 80), "Out of digs", hidden until run_ended

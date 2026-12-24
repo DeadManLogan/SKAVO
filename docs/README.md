@@ -8,7 +8,7 @@ How the game is built and why. Code is the source of truth. If a doc disagrees w
 | [roadmap.md](roadmap.md) | Post-MVP plan by version: each feature's starting scope, open questions, needed assets, parked ideas |
 | [architecture.md](architecture.md) | Folder layout, logic/rendering split, data-driven content, node communication |
 | [project-setup.md](project-setup.md) | Display, stretch and rendering settings and why they were chosen |
-| [grid.md](grid.md) | `DigGrid`, cell coordinates, artifact burial, closest-artifact hint, tile rendering, DigSite settings |
+| [grid.md](grid.md) | `DigGrid`, cell coordinates, artifact burial, closest-artifact hint, tile rendering, dirt variants, dig animation, hover highlight, DigSite settings |
 | [run.md](run.md) | Dig limit, run-end signals, side-panel UI, run-end summary, restart |
 | [popup.md](popup.md) | Found-artifact popup: scene, blur backdrop, click blocking, `PopupLayer`, `closed` signal |
 | [audio.md](audio.md) | `Sfx` autoload, where each sound plays, pitch variation, mute, the autoload pitfall |

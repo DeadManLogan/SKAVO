@@ -54,9 +54,9 @@ One PNG, `terrain.png`, as a horizontal strip of 32x32 frames in **exactly this 
 |---|---|---|
 | 0 | 0 | Dug ground |
 | 1 | 32 | Dug ground with a find |
-| 2 and up | 64, 96, ... | Undug dirt variants, at least 3 (4 recommended) |
+| 2 and up | 64, 96, ... | Undug dirt variants, 8–10 |
 
-With 4 dirt variants the strip is 192x32. The game picks a random dirt variant for each tile and works out the number of variants from the strip's width. To add variants later, **append them at the end**. Never reorder the frames.
+The strip has 10 dirt variants (384x32). The game picks a random dirt variant for each tile and works out the number of variants from the strip's width. To add variants later, **append them at the end**. Never reorder the frames.
 
 Export from Aseprite with **File → Export Sprite Sheet**: Sheet Type "Horizontal Strip", no borders, padding or trim, at 1x. The file goes into `art/terrain/` in the game repo.
 
@@ -64,13 +64,23 @@ Export from Aseprite with **File → Export Sprite Sheet**: Sheet Type "Horizont
 - **Size:** 32x32 per frame.
 - **Fully opaque:** every pixel of every frame is solid. A tile covers its whole cell, and the screen background must never show through.
 - **View:** straight top-down, with the light from the top-left like the artifacts.
-- **Seamless:** tiles sit edge to edge with no gaps, in any random arrangement. Every frame must tile with every other frame on all four sides. Draw in Aseprite's tiled mode (**View → Tiled Mode**) to check the seams.
+- **Seamless:** tiles sit edge to edge with no gaps, in any random arrangement. Every frame must tile with every other frame on all four sides. Draw in Aseprite's tiled mode (**View → Tiled Mode**) to check the seams. The one intended exception is the cell edge on the dirt frames (see below).
 
 ### Undug dirt (frames 2 and up)
 Dry, sun-baked Mediterranean hillside soil: warm tan to ochre, with a few small stones and maybe the odd blade of dry grass.
 - All variants share the same base colors and overall brightness. They differ only in small details, so the grid looks natural with no checkerboard or visible pattern.
 - Keep distinct details (stones, tufts) at least 2 px away from the edges, so they're never cut off at a seam. The base texture runs right to the edges and must wrap.
 - **Nothing that could pass for a clue.** No sherds, glints, odd-colored spots or disturbed-looking soil. Players read every difference on the grid as a hint about what's buried, and the dirt mustn't lie to them.
+- **More variants hide the repeat.** With 64 tiles on screen, 6 variants still show the same stone more than 10 times. Aim for 8–10, each with a different small detail (stone position, crack, tuft, a slightly lighter patch), all equally plain.
+- **The game never puts the same variant next to itself**, diagonals included, so no variant needs to be designed to repeat beside itself. The rule needs at least 5 variants.
+
+#### Cell edge
+A subtle line on every dirt frame, so the player can see where cells begin and end.
+- **A 1 px shadow along the right and bottom edges only**, in its own palette colour: a dirt shade at about luma 125–130. Not terracotta, the pebble outline colour, which would make the line read as a drawn grid. The same colour can serve the clods in the dig animation. Each seam then shows a single 1 px line: the shadow of the tile on its left or above. Shadows on the right and bottom match the top-left light.
+- **Subtle:** it should read as a groove between square units, not as a drawn grid. If it's the first thing you notice on the screen, it's too strong.
+- **Identical on every variant:** the same pixels in the same place, so the edge never differs from tile to tile and can't be read as a clue. A slightly broken, irregular line is fine, as long as it's the same on all variants.
+- The base texture still wraps inside the line, and details stay at least 2 px away from the edges, so the line is never broken by a stone.
+- Frames 0 and 1 (dug) get **no** edge, so neighboring dug cells keep merging into one pit. Where dirt meets a dug cell, the dirt's own shadow and the darker dug ground are enough.
 
 ### Dug ground (frame 0)
 The soil a step down: clearly darker than the dirt, so dug cells stand out at a glance. Real excavations are dug in square units with straight walls, so a hard straight edge at the tile border is authentic.
@@ -83,7 +93,32 @@ Frame 0 with a generic find in it: something partly exposed in the soil, such as
 - It's the highest-contrast thing on the grid, so the player can see at a glance which dug cells held something.
 - Keep the find at least 6 px from every edge. Pit walls may later be drawn on top of dug tiles (see below), and they cover about 5 px along a side.
 
+### Dig animation (`dig_soil.png`)
+When the player digs a tile, the soil clears off it over a few frames before the tile switches to dug ground (frame 0) or the find (frame 1). The find is revealed at that switch, and the find horn plays with it, so the reveal is the payoff of the dig.
+
+- **File:** `dig_soil.png` in `art/terrain/`, a horizontal strip of 32x32 frames, exported the same way as `terrain.png`. Named after the soil type, like the dig sound `dig_soil.wav`, so other soils can get their own strip later.
+- **Frames:** 5, played in order at an even pace over about 0.44 s (the length of the dig sound), so about 10 fps. The game counts the frames from the strip's width, so the count can change without code changes. The speed is tuned in the game.
+- **Fully opaque**, like the terrain. Edges don't need to tile with the neighbors while it plays, because it's on screen for half a second.
+- **Story, matching the sound** (a blade pushing into the soil, then dirt lifted and crumbling off it), one line per frame:
+  1. A straight blade slot across the tile with cracks branching off. A straight cut reads as a tool. Random cracks risk a "spider" look.
+  2. The cracks widen and slabs tilt up, with dark ground showing in the gaps.
+  3. The slabs break into clods. The clods get lighter on top and their shadow moves bottom-right, which is how "lifted" reads from straight above. About 50% dug ground shows.
+  4. The clods crumble to crumbs, about 80% dug ground.
+  5. Dug ground with a few crumbs left, so the switch to frame 0 or frame 1 is a small final step.
+- **First frame:** a plain dirt variant with the cell edge under the slot and cracks. The tile's own pebbles disappear when this frame replaces its dirt variant and nothing covers that cut, so the slot has to be strong enough to draw the eye.
+- **No find in any frame.** The same strip plays for every dig, empty or not. A find showing up early would spoil the reveal, and a different animation for finds would be a giveaway.
+- **Spoil spray, not now:** clods thrown off to one side would have to leave the cell, so they can't be in this opaque strip. If the dig still feels flat with the strip, a later transparent `dig_spoil.png` (64x64 centred on the cell, 3–4 clods arcing to one side) can be drawn above the neighbouring tiles.
+
 ### Pit walls (not needed yet)
-The MVP uses only `terrain.png`, so pits have no walls. Wall pieces (`edge_n/w/e/s`, corners) may be added later as a separate `terrain_walls.png`, which the game would draw over dug cells next to undug dirt. Keep any wall pieces already drawn in the library. `terrain.png` and its frame order won't change when walls are added.
+The game uses only `terrain.png` and `dig_soil.png` for the ground, so pits have no walls. Wall pieces (`edge_n/w/e/s`, corners) may be added later as a separate `terrain_walls.png`, which the game would draw over dug cells next to undug dirt. Keep any wall pieces already drawn in the library. `terrain.png` and its frame order won't change when walls are added.
 
 There's one dug frame for now. Dug cells are at most 12 of the 64, so repetition there barely shows. Keep any extra dug variants in the library.
+
+## Hover highlight (`tile_highlight.png`)
+Drawn over the undug cell under the mouse, so the player can see which cell a click will dig. It only shows on cells that can be dug, never on dug ones.
+
+- **File:** `tile_highlight.png` in `art/ui/`, 32x32, transparent background (palette slot 0), drawn exactly over the cell.
+- **No fill.** Fully opaque or fully transparent pixels only, so the dirt has to show through: use an outline or corner brackets of 1–2 px, inside the 32x32.
+- **Reads on every dirt variant** at a glance, and covers the cell edge line where they overlap. A pale warm color fits the palette.
+- **Not like the find.** The find is a pale shape in the middle of a dug cell, so keep the highlight at the cell's border and out of the middle.
+- **Static, one frame.** It already moves with the mouse, and a pulse on a 1 px border reads as jitter at 2x or 3x. The existing corner brackets fit: retune them against the new edge line and variants.
