@@ -55,6 +55,7 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 ### 19. Web export and itch.io page
 - A web export preset (Compatibility is already WebGL2-ready), with `OFL.txt` added to the export filter (see [project-setup.md](project-setup.md#text)).
 - Check in the browser: the blur shader, integer scaling inside the page, saving to `user://` (IndexedDB on the web), the custom cursor above 4x and on high-DPI screens (see [cursor.md](cursor.md#web)).
+- Settle the final title first: the save folder is named after the project, so renaming it later loses players' finds (see [saving.md](saving.md#what-breaks-existing-saves)).
 - An itch.io page with screenshots, uploaded as a private or restricted page first.
 - A feedback link (for example a short form with about 3 questions) on the title menu or the run summary.
 - Tip: export one rough web build before feature 13, to catch browser-only problems early.
@@ -70,6 +71,7 @@ Goal: a build that strangers can play without someone explaining it, that feels 
 ### 21. More Roman artifacts
 - Content only: each new artifact is one `.tres` and one 64x64 sprite, with no code change (see [artifacts.md](artifacts.md)).
 - Spread across the rarity tiers, so the collection has a long tail.
+- The collection screen fits 24 artifacts before it needs scrolling (see [collection.md](collection.md)).
 - Needs: sprites and blurbs. Blurb voice is in [artifacts.md](artifacts.md).
 
 ## v0.3: digging deeper

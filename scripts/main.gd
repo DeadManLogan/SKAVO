@@ -1,5 +1,7 @@
 extends Node2D
 
+const COLLECTION_SCENE := preload("res://scenes/collection_screen.tscn")
+
 @onready var _dig_site: DigSite = $DigSite
 @onready var _digs_label: Label = $DigsLabel
 @onready var _run_over_label: Label = $RunOverLabel
@@ -40,8 +42,16 @@ func _on_run_summary_dig_again_pressed() -> void:
 	get_tree().reload_current_scene()
 
 
+# The screen covers the summary and frees itself on Close, which uncovers the summary again.
+func _on_run_summary_collection_pressed() -> void:
+	add_child(COLLECTION_SCENE.instantiate())
+
+
 func _on_dig_site_artifact_found(artifact: Artifact, _cell: Vector2i) -> void:
-	_artifact_popup.show_artifact(artifact)
+	SaveGame.record_find(artifact)
+	# Already counted above, so the first find ever has a count of 1.
+	var is_new: bool = SaveGame.times_found(artifact) == 1
+	_artifact_popup.show_artifact(artifact, is_new)
 
 
 func _on_dig_site_hint_changed(distance: int) -> void:
@@ -53,6 +63,7 @@ func _on_mute_button_toggled(toggled_on: bool) -> void:
 	# Click before muting, so unmuting is confirmed by sound. Muting cuts its own click off at once.
 	Sfx.play_click()
 	Sfx.set_muted(toggled_on)
+	SaveGame.save_muted(toggled_on)
 	_show_mute_state(toggled_on)
 
 

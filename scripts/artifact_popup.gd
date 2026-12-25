@@ -10,6 +10,7 @@ signal closed
 @onready var _name_label: Label = %NameLabel
 @onready var _era_label: Label = %EraLabel
 @onready var _blurb_label: Label = %BlurbLabel
+@onready var _new_label: Label = %NewLabel
 
 
 func _ready() -> void:
@@ -18,13 +19,14 @@ func _ready() -> void:
 	_update_blur_scale()
 
 
-func show_artifact(artifact: Artifact) -> void:
+func show_artifact(artifact: Artifact, is_new: bool) -> void:
 	_sprite.texture = artifact.sprite
 	# Fallback for an artifact whose sprite hasn't been assigned yet.
 	_sprite_placeholder.visible = artifact.sprite == null
 	_name_label.text = artifact.name
 	_era_label.text = artifact.era
 	_blurb_label.text = artifact.blurb
+	_new_label.visible = is_new
 	show()
 
 

@@ -28,7 +28,7 @@ Each sound is played by the script that owns its moment, by calling the autoload
 | Dig | `DigSite._try_dig()` | Every successful dig, at the click, with the start of the dig animation |
 | Find | `DigSite._reveal()` | A dig with an artifact, when the dig animation ends and the find appears, just before `artifact_found` |
 | Run end | `RunSummary.show_summary()` | The summary opens. Not on `run_ended`: on a last-dig find that fires while the find popup is still open, and Main's `await` already makes `show_summary()` the right moment |
-| Click | `ArtifactPopup._on_close_button_pressed()`, `RunSummary._on_dig_again_button_pressed()`, `Main._on_mute_button_toggled()` | A button press |
+| Click | `ArtifactPopup._on_close_button_pressed()`, `RunSummary._on_dig_again_button_pressed()` and `_on_collection_button_pressed()`, `CollectionScreen._on_close_button_pressed()` and `_on_entry_pressed()`, `Main._on_mute_button_toggled()` | A button press |
 
 DigSite stays UI-free: sound isn't UI, and keeping the dig sounds next to the dig animation puts all dig feedback in one place. The dig animation lasts as long as the dig sound (0.44 s), so the find horn starts as the dig sound ends and the find appears (see [grid.md](grid.md#dig-animation)).
 
@@ -36,7 +36,7 @@ DigSite stays UI-free: sound isn't UI, and keeping the dig sounds next to the di
 `Sfx.set_muted(muted)` and `Sfx.is_muted()` mute the **Master** bus with `AudioServer.set_bus_mute()`. Every player is on Master, so this silences everything.
 
 - `AudioServer` is global, so the mute survives "Dig again" with no state of its own. Main's `_ready()` reads `Sfx.is_muted()` and sets the new button with `set_pressed_no_signal()`, so a reload doesn't play a click or flip the state.
-- It doesn't survive quitting the game. Keeping it between launches needs saving (roadmap feature 16).
+- It survives quitting through `SaveGame`: Main's handler calls `SaveGame.save_muted()` next to `Sfx.set_muted()`, and `SaveGame._ready()` applies the saved state at launch, before the first sound can play (see [saving.md](saving.md)).
 - The button is `MuteButton` in the side panel (see [run.md](run.md#side-panel-ui-scriptsmaingd)). Pressed means muted. Its handler plays the click before muting, so turning sound back on is confirmed by a tap. When muting, the tap is cut off at once, and the button text confirms it.
 
 **Later:** separate music and SFX control means adding `SFX` and `Music` buses that feed into Master, setting each player's **Bus**, and pointing the toggle or sliders at those buses instead of Master. A pause/options panel would then take the mute over from the side panel. Only the button and its handler move, because the logic is in `Sfx` (see the parked settings menu in [roadmap.md](roadmap.md#parked)).

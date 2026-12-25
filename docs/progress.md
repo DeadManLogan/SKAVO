@@ -19,7 +19,7 @@ Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 - [x] 13. Sound effects and hit flash
 - [x] 14. Tile clarity
 - [x] 15. Custom cursor
-- [ ] 16. Collection and saving
+- [x] 16. Collection and saving
 - [ ] 17. Title menu
 - [ ] 18. UI art pass
 - [ ] 19. Web export and itch.io page
@@ -45,7 +45,7 @@ Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 - [ ] 31. Bag and shaped artifacts
 
 ## Open questions
-- None.
+- The game's final title. Needed before the public build (19), because the save folder is named after the project.
 
 ## Handoff notes (newest last)
 
@@ -441,3 +441,36 @@ docs/cursor.md                                  new
 - After registering a new autoload script, run **Project → Reload Current Project** if startup says "can't load from path" (see [cursor.md](cursor.md#pitfall-a-script-created-outside-the-editor)).
 - `Sfx` holds the mute through `is_muted()` / `set_muted()`, if the mute is saved along with the collection.
 - Two questions to settle first, both in [roadmap.md](roadmap.md): how the player reaches the collection before the title menu exists, and whether to count finds per artifact.
+
+### 16. Collection and saving
+**Built:** Every find is saved the moment it's dug up and survives quitting. The find popup shows a gold "New!" tag the first time an artifact is ever found. The run summary has a Collection button that opens a full screen with all 10 artifacts: found ones as sprites (with "×N" for duplicates), the rest as silhouettes. Clicking a found one opens its blurb. The mute also survives quitting.
+
+**Structure:**
+```
+scripts/save_game.gd              new: SaveGame autoload: record_find(), times_found(), save_muted(); user://save.cfg
+scenes/collection_screen.tscn     new: CollectionScreen (CanvasLayer, layer 2) > Background, CenterContainer > ... %Entries, CloseButton; ArtifactPopup
+scripts/collection_screen.gd      new: fills %Entries in _ready(), frees itself on Close
+scenes/collection_entry.tscn      new: CollectionEntry (TextureButton 64x64) > %CountLabel
+scripts/collection_entry.gd       new: show_artifact(artifact, times_found)
+scenes/artifact_popup.tscn        + %NewLabel; show_artifact(artifact) -> show_artifact(artifact, is_new)
+scenes/run_summary.tscn           + Buttons (HBoxContainer) > DigAgainButton, CollectionButton; + signal collection_pressed
+scripts/main.gd                   + records finds, opens the collection, saves the mute
+project.godot                     + autoload SaveGame
+docs/collection.md, saving.md     new
+```
+
+**Decisions (the user may tune these after playing):**
+- Saved on every change, not on quit: a browser tab can close without warning.
+- A count per artifact, not found/not found: same cost, and it can't be recovered later.
+- The save key is the artifact's file name, so there's no ID to maintain. Renaming a `.tres` after release loses its finds.
+- Silhouettes are the sprite tinted black in code: no extra art, and new artifacts get one automatically.
+- The collection is created on opening and freed on Close, so it's never out of date.
+- It has its own CanvasLayer, so it covers the summary and its popup blurs the right thing.
+- `SaveGame` pushes the mute to `Sfx` at launch, so autoload order doesn't matter.
+
+**Next feature needs to know (17, title menu):**
+- Open the collection from the menu with `add_child(COLLECTION_SCENE.instantiate())`, the same as Main. It needs no setup and frees itself.
+- `main.gd` sets the window's minimum size in its `_ready()`. If the menu becomes the main scene, that has to run there too, or move to an autoload.
+- The mute is applied at launch by `SaveGame`, before any scene loads. The mute button is only in Main's side panel.
+- The way back to the menu goes in the summary's `Buttons` row, with a passed-on signal like the other two.
+- Give values read from an autoload an explicit type (`var n: int = SaveGame.times_found(a)`). With `:=`, the editor once refused to compile the script.

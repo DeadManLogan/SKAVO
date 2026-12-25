@@ -3,7 +3,7 @@
 ## Folder layout
 ```
 res://
-├── scenes/          .tscn files (main, dig_site, tile, artifact_popup, run_summary, sfx)
+├── scenes/          .tscn files (main, dig_site, tile, artifact_popup, run_summary, collection_screen, collection_entry, sfx)
 ├── scripts/         scripts attached to scenes (rendering, input, UI)
 │   ├── grid/        plain GDScript logic classes, no Node dependency
 │   └── artifacts/   Artifact Resource script and its loader
@@ -46,7 +46,7 @@ An autoload is a node Godot adds above the main scene at startup and keeps acros
 
 - `Sfx` (`scenes/sfx.tscn`): sound effect players and the mute. It must survive the reload so a click isn't cut off, and every scene plays sounds. Scripts call it directly (`Sfx.play_dig()`): it's a service, not a node in the tree, so the signals rule doesn't apply. See [audio.md](audio.md).
 - `GameCursor` (`scripts/game_cursor.gd`): the mouse cursors, rescaled with the window in every scene. Nothing calls it. See [cursor.md](cursor.md).
-- Next: the collection and saves (feature 16).
+- `SaveGame` (`scripts/save_game.gd`): how often each artifact was found, and the mute, kept in `user://save.cfg`. See [saving.md](saving.md).
 
 Register an autoload before writing code that uses it. A script that references an unregistered autoload doesn't compile, and saving a scene while one of its scripts is broken drops that script's signal connections (see [audio.md](audio.md#pitfall-register-an-autoload-before-code-uses-it)).
 
@@ -57,7 +57,8 @@ No managers, event buses or state machines until a feature actually needs one, a
 ```
 Sfx (Node)                  autoload, scenes/sfx.tscn: sound effect players, kept across reloads (see audio.md)
 GameCursor (Node)           autoload, scripts/game_cursor.gd: mouse cursors, scaled with the window (see cursor.md)
-Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI, mute button, restart)
+SaveGame (Node)             autoload, scripts/save_game.gd: finds and mute, saved to user:// (see saving.md)
+Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI, mute button, recording finds, opening the collection, restart)
 ├── Background (ColorRect)  640x360, #3b2f2a placeholder, Mouse Filter = Ignore
 ├── DigSite (Node2D)        scenes/dig_site.tscn, at (52, 52); signals → Main
 │   ├── Highlight (Sprite2D) hover brackets, Z Index 1, hidden until the mouse is over a diggable cell
@@ -67,8 +68,9 @@ Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min w
 ├── RunOverLabel (Label)    at (340, 80), "Out of digs", hidden until run_ended
 ├── HintLabel (Label)       at (340, 108), "Nearest artifact: N tiles away", text set by main.gd
 ├── MuteButton (Button)     at (340, 278), toggle, "Sound: On/Off", Focus Mode None; toggled → Main
-└── PopupLayer (CanvasLayer)                layer 1, above the game
-    ├── ArtifactPopup (ColorRect)           scenes/artifact_popup.tscn, hidden until a find
-    └── RunSummary (ColorRect)              scenes/run_summary.tscn, hidden until run_ended; dig_again_pressed → Main
+├── PopupLayer (CanvasLayer)                layer 1, above the game
+│   ├── ArtifactPopup (ColorRect)           scenes/artifact_popup.tscn, hidden until a find
+│   └── RunSummary (ColorRect)              scenes/run_summary.tscn, hidden until run_ended; dig_again_pressed, collection_pressed → Main
+└── CollectionScreen (CanvasLayer)          layer 2, scenes/collection_screen.tscn, only while open (see collection.md)
 ```
 Children draw in tree order, so Background must stay first. Screen layout: the grid takes x 52–308, and x 308–640 is the side panel (dig counter, run-over message, hint, mute button). See [grid.md](grid.md) and [run.md](run.md).

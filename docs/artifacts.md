@@ -12,7 +12,7 @@ Each kind of find is one `.tres` file in `res://data/artifacts/`, an instance of
 | `sprite` | `Texture2D` | A 64x64 PNG from `art/artifacts/`, with the same name as the `.tres`. If it's empty, the popup shows a gold placeholder. |
 | `blurb` | `String` (`@export_multiline`) | About 300 characters. See [Writing blurbs](#writing-blurbs). |
 
-There's no `id` field. The file path is unique, and only post-MVP features (saving, the collection screen) would need anything more.
+There's no `id` field. Saves identify an artifact by its file name, so **don't rename a `.tres` after a public release**: players would lose their finds of it (see [saving.md](saving.md#what-breaks-existing-saves)).
 
 ## Loading: `Artifact.load_all() -> Array[Artifact]`
 This static function loads every `Artifact` in `Artifact.DIRECTORY`, sorted by file name so the order is the same on every run. Anything in the folder that isn't an `Artifact` is skipped with a warning.

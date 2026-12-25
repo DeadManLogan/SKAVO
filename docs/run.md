@@ -40,9 +40,11 @@ When the run ends, a window opens over the blurred dig site: "The dig is over", 
 - `%Finds` (`HFlowContainer`): one 64x64 `TextureRect` per find, in dig order, built at runtime, with the artifact's name as its tooltip. It's hidden when there are no finds. A FlowContainer only wraps if it has a width, so `Finds` has a minimum width of 424 (card width 448, the same as the popup). That fits exactly 6 sprites per row (6 × 64 + 5 × 8 separation), so a 12-find run is two rows.
 - The icons saved under `Finds` in the scene are previews for F6. `show_summary()` removes them (`remove_child` + `queue_free`, so they don't take part in that frame's layout).
 
-**Scene:** `RunSummary` (ColorRect, Full Rect, screen_blur material, Mouse Filter = Stop) > CenterContainer > Card (PanelContainer) > MarginContainer (12) > VBoxContainer (8) > TitleLabel, %CountLabel, %Finds. It's built like the popup and blocks digging the same way. See [popup.md](popup.md#reuse-run-summary).
+**Scene:** `RunSummary` (ColorRect, Full Rect, screen_blur material, Mouse Filter = Stop) > CenterContainer > Card (PanelContainer) > MarginContainer (12) > VBoxContainer (8) > TitleLabel, %CountLabel, %Finds, Buttons (HBoxContainer: DigAgainButton, CollectionButton). It's built like the popup and blocks digging the same way. See [popup.md](popup.md#reuse-run-summary).
 
-**Dig again:** `DigAgainButton`, centered below `%Finds`. Its `pressed` is connected to `RunSummary._on_dig_again_button_pressed()`, which plays the click and emits `dig_again_pressed`. The click keeps playing through the reload because `Sfx` is an autoload. Main listens to that signal and [restarts](#restart). The summary passes the press on as its own signal so Main doesn't connect into the instanced scene's children (that would need Editable Children), the same way `ArtifactPopup` passes on `closed`.
+**Dig again:** `DigAgainButton`, the first of the two buttons below `%Finds`. Its `pressed` is connected to `RunSummary._on_dig_again_button_pressed()`, which plays the click and emits `dig_again_pressed`. The click keeps playing through the reload because `Sfx` is an autoload. Main listens to that signal and [restarts](#restart). The summary passes the press on as its own signal so Main doesn't connect into the instanced scene's children (that would need Editable Children), the same way `ArtifactPopup` passes on `closed`.
+
+**Collection:** `CollectionButton` works the same way, through `collection_pressed`. Main opens the collection screen on top of the summary, so closing it returns here. This run's finds are already in it, because each one is saved when it's found. See [collection.md](collection.md).
 
 ## Restart
 `Main._on_run_summary_dig_again_pressed()` calls `get_tree().reload_current_scene()`. Godot frees the whole running `main.tscn` and builds it again from the file, as if F5 had just been pressed, so every `_ready()` runs again:
@@ -55,7 +57,7 @@ The artifact definitions (`.tres`) are the pool to draw from, not run state, so 
 
 **Why reload instead of resetting each piece:** a reset by hand is a checklist (new grid, re-bury, tiles back to dirt, each label and popup back to its start state), and anything added to the run later needs a line on it. Forgetting one leaks state into the next run, for example a hint shown before the first dig. A reload has no checklist, because the scene file is the starting state. That's also the common engine pattern for restarting a level (`SceneManager.LoadScene` on the current scene in Unity). Games reset in place mainly when a reload is slow or visible, and this scene loads instantly.
 
-**Consequence:** anything that must outlive a run can't live in `main.tscn`. It goes in an autoload, which Godot keeps across scene reloads. `Sfx` is the first ([audio.md](audio.md)), and the collection and saves (feature 16) will be the next.
+**Consequence:** anything that must outlive a run can't live in `main.tscn`. It goes in an autoload, which Godot keeps across scene reloads. Examples are `Sfx` ([audio.md](audio.md)) and `SaveGame` ([saving.md](saving.md)).
 
 ## Balance
 Two numbers set how generous a run is: `DigSite.dig_limit` (12) and `DigSite.artifacts_per_run` (10, on 64 cells). Both are `@export`, so they can be tuned in the Inspector. Digging at random finds 12 × 10/64 ≈ 1.9 artifacts per run. The goal is that every run finds something and clearing the site is rare.
