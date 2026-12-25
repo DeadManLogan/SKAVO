@@ -76,10 +76,21 @@ texture = ExtResource("4_5h16k")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DigAgainButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=776646500]
+[node name="Buttons" type="HBoxContainer" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=97936305]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="DigAgainButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons" unique_id=776646500]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 text = "Dig Again"
 
-[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/DigAgainButton" to="." method="_on_dig_again_button_pressed"]
+[node name="CollectionButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons" unique_id=857597585]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Collection"
+
+[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/DigAgainButton" to="." method="_on_dig_again_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/CollectionButton" to="." method="_on_collection_button_pressed"]

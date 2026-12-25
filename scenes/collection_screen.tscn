@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://cpr0sx3mlpki7"]
+
+[ext_resource type="Script" uid="uid://dqoo4e1r54btf" path="res://scripts/collection_screen.gd" id="1_jax22"]
+[ext_resource type="PackedScene" uid="uid://vf2r1m2dvb46" path="res://scenes/artifact_popup.tscn" id="2_oy2g1"]
+
+[node name="CollectionScreen" type="CanvasLayer" unique_id=143597856]
+layer = 2
+script = ExtResource("1_jax22")
+
+[node name="Background" type="ColorRect" parent="." unique_id=2126980785]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.23137255, 0.18431373, 0.16470589, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=651559218]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=644576778]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=735267109]
+layout_mode = 2
+text = "Collection"
+horizontal_alignment = 1
+
+[node name="FoundLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1588545032]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Entries" type="GridContainer" parent="CenterContainer/VBoxContainer" unique_id=1658167581]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 5
+
+[node name="CloseButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1967712257]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+text = "Close"
+
+[node name="ArtifactPopup" parent="." unique_id=287119019 instance=ExtResource("2_oy2g1")]
+visible = false
+
+[connection signal="pressed" from="CenterContainer/VBoxContainer/CloseButton" to="." method="_on_close_button_pressed"]

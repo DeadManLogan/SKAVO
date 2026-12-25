@@ -17,7 +17,7 @@ If the art is redrawn with a different click point, change the matching `*_HOTSP
 ## Which cursor shows
 Godot picks the shape from the Control under the mouse: **Inspector → Control → Mouse → Default Cursor Shape**. Buttons use **Pointing Hand**. Everything else keeps the default, Arrow.
 
-**Every new button needs this set by hand**, because a `Button` defaults to Arrow and a Theme can't change it. Set so far: `MuteButton`, `CloseButton`, `DigAgainButton`.
+**Every new button needs this set by hand**, because a `Button` defaults to Arrow and a Theme can't change it. Set so far: `MuteButton`, `DigAgainButton`, `CollectionButton`, and `CloseButton` in the popup and the collection. Collection entries get it in code, only once found.
 
 There's no separate cursor over dug cells, because the [hover highlight](grid.md#hover-highlight) already shows where a click digs.
 

@@ -3,8 +3,9 @@ extends ColorRect
 ## Full-screen blurred backdrop with the run's results. Like ArtifactPopup, Mouse Filter = Stop
 ## keeps clicks from reaching the dig site while it's open.
 
-# Passed on from the button, so Main can react without reaching into this scene's children.
+# Passed on from the buttons, so Main can react without reaching into this scene's children.
 signal dig_again_pressed
+signal collection_pressed
 
 const SPRITE_SIZE := Vector2(64, 64)
 
@@ -32,6 +33,11 @@ func _on_dig_again_button_pressed() -> void:
 	# Sfx is an autoload, so the click keeps playing through Main's scene reload.
 	Sfx.play_click()
 	dig_again_pressed.emit()
+
+
+func _on_collection_button_pressed() -> void:
+	Sfx.play_click()
+	collection_pressed.emit()
 
 
 func _count_text(found_count: int, buried_count: int) -> String:
