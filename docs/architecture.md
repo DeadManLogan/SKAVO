@@ -10,7 +10,7 @@ res://
 ├── data/artifacts/  one .tres per artifact
 ├── shaders/         .gdshader files (screen_blur for the popup and summary backdrops)
 ├── audio/sfx/       sound effects (WAV), specs in sound-brief.md
-└── art/             exported art: artifacts/ (64x64 sprites), terrain/ (tile strip, dig animation strip), ui/ (tile highlight, cursors), fonts/ (Alegreya + OFL.txt)
+└── art/             exported art: artifacts/ (64x64 sprites), terrain/ (tile strip, dig animation strip), ui/ (tile highlight, cursors, panel, buttons, theme.tres), fonts/ (Alegreya + OFL.txt)
 ```
 Only folders that contain files are tracked by git.
 
@@ -33,7 +33,7 @@ Connections are made in the editor (Node dock → Signals) and saved in the pare
 Godot delivers input in order: `_input`, then GUI (Controls), then `_unhandled_input`. Game clicks (digging) are read in `_unhandled_input`, so any Control under the mouse with **Mouse → Filter = Stop** (the default for `ColorRect`, `Panel`, `Button`) swallows the click first. That's what we want for real UI like the found-artifact popup, which then blocks digging with no extra code. Decorative Controls that cover the grid or the screen (like `Background`) must be set to **Filter = Ignore**, or clicks never reach the game.
 
 ### Screen-space UI goes on a CanvasLayer
-A Control's anchors are relative to its parent's rect. A `Node2D` parent (like `Main`) has no rect, so anchor presets such as Full Rect resolve to 0x0 at the origin, and a Full Rect child under it ends up with no size. A Control only uses the viewport as its anchor rect when it has no CanvasItem parent, which is the case directly under a `CanvasLayer`. Full-screen UI (the found-artifact popup and the run summary) therefore lives under `PopupLayer` (CanvasLayer, layer 1). A layer above 0 also draws above the game regardless of tree order. Side-panel labels and `Background` sit directly under `Main` without anchors, at fixed offsets, so they don't need a layer.
+A Control's anchors are relative to its parent's rect. A `Node2D` parent (like `Main`) has no rect, so anchor presets such as Full Rect resolve to 0x0 at the origin, and a Full Rect child under it ends up with no size. A Control only uses the viewport as its anchor rect when it has no CanvasItem parent, which is the case directly under a `CanvasLayer`. Full-screen UI (the found-artifact popup and the run summary) therefore lives under `PopupLayer` (CanvasLayer, layer 1). A layer above 0 also draws above the game regardless of tree order. `SidePanel`, `MuteButton` and `Background` sit directly under `Main` without anchors, at fixed offsets, so they don't need a layer.
 
 ### Tuning values are exported
 Gameplay numbers that are worth tweaking while testing (digs per run, artifacts per run) are `@export` vars on the node that owns them, so they can be changed in the Inspector without editing code. A typed value is only committed on Enter or when the field loses focus: pressing F5 while still typing runs with the old value. Values that never change, or that other code depends on (`Tile.SIZE`, `GRID_SIZE` while the layout assumes 256 px), stay `const`. Logic classes in `scripts/grid/` never hard-code these values. They receive them through constructor or method arguments.
@@ -63,18 +63,20 @@ SaveGame (Node)             autoload, scripts/save_game.gd: finds and mute, save
 TitleMenu (Control)         scenes/title_menu.tscn, the project's main scene, scripts/title_menu.gd (min window size, Play, Collection; see title-menu.md)
 
 Main (Node2D)               scenes/main.tscn, a run, scripts/main.gd (side-panel UI, mute button, recording finds, opening the collection, restart, back to the menu)
-├── Background (ColorRect)  640x360, #3b2f2a placeholder, Mouse Filter = Ignore
+├── Background (ColorRect)  640x360, #3b2f2a, Mouse Filter = Ignore
 ├── DigSite (Node2D)        scenes/dig_site.tscn, at (52, 52); signals → Main
 │   ├── Highlight (Sprite2D) hover brackets, Z Index 1, hidden until the mouse is over a diggable cell
 │   └── Tile x64 (Sprite2D) scenes/tile.tscn, terrain strip frame, spawned at runtime
-├── Title (Label)           placeholder, at (52, 16)
-├── DigsLabel (Label)       at (340, 52), "Digs left: N", text set by main.gd
-├── RunOverLabel (Label)    at (340, 80), "Out of digs", hidden until run_ended
-├── HintLabel (Label)       at (340, 108), "Nearest artifact: N tiles away", text set by main.gd
+├── Title (Label)           the game's name, at (52, 16)
+├── SidePanel (PanelContainer)  at (340, 52), 248x112, Mouse Filter = Ignore
+│   └── VBoxContainer
+│       ├── %DigsLabel      "Digs left: N", text set by main.gd
+│       ├── %HintLabel      "Nearest artifact: N tiles away", text set by main.gd
+│       └── %RunOverLabel   "Out of digs", hidden until run_ended
 ├── MuteButton (Button)     at (340, 278), toggle, "Sound: On/Off", Focus Mode None; toggled → Main
 ├── PopupLayer (CanvasLayer)                layer 1, above the game
 │   ├── ArtifactPopup (ColorRect)           scenes/artifact_popup.tscn, hidden until a find
 │   └── RunSummary (ColorRect)              scenes/run_summary.tscn, hidden until run_ended; dig_again_pressed, collection_pressed, menu_pressed → Main
 └── CollectionScreen (CanvasLayer)          layer 2, scenes/collection_screen.tscn, only while open; under TitleMenu when opened there (see collection.md)
 ```
-Children draw in tree order, so Background must stay first. Screen layout: the grid takes x 52–308, and x 308–640 is the side panel (dig counter, run-over message, hint, mute button). See [grid.md](grid.md) and [run.md](run.md).
+Children draw in tree order, so Background must stay first. Screen layout: the grid takes x 52–308, and x 308–640 is the side panel (dig counter, run-over message, hint, mute button). See [grid.md](grid.md) and [run.md](run.md). The look of every Control comes from the project theme ([theme.md](theme.md)).
