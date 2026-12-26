@@ -3,7 +3,9 @@
 A full screen with every artifact in the game. Found ones show their sprite, with "×N" when found more than once, and clicking one opens its name, era and blurb. The rest are black silhouettes. The counts come from [`SaveGame`](saving.md).
 
 ## Flow
-`CollectionButton` on the run summary → `RunSummary.collection_pressed` → `Main._on_run_summary_collection_pressed()` → `add_child()` of a new `collection_screen.tscn`. Close frees it, which uncovers the summary again.
+It opens from two places, and Close frees it, which uncovers whatever was underneath:
+- **Title menu:** `CollectionButton` → `TitleMenu._on_collection_button_pressed()` → `add_child()` of a new `collection_screen.tscn`.
+- **Run summary:** `CollectionButton` → `RunSummary.collection_pressed` → `Main._on_run_summary_collection_pressed()` → the same `add_child()`.
 
 The screen is created on each opening instead of being hidden and reused, so `_ready()` always reads the current finds and there's no refresh code. It has no other setup, so any scene can open it with the same line.
 

@@ -6,6 +6,7 @@ extends ColorRect
 # Passed on from the buttons, so Main can react without reaching into this scene's children.
 signal dig_again_pressed
 signal collection_pressed
+signal menu_pressed
 
 const SPRITE_SIZE := Vector2(64, 64)
 
@@ -38,6 +39,11 @@ func _on_dig_again_button_pressed() -> void:
 func _on_collection_button_pressed() -> void:
 	Sfx.play_click()
 	collection_pressed.emit()
+
+
+func _on_menu_button_pressed() -> void:
+	Sfx.play_click()
+	menu_pressed.emit()
 
 
 func _count_text(found_count: int, buried_count: int) -> String:

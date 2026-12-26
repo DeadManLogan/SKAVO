@@ -68,4 +68,5 @@ text = "Sound: On"
 [connection signal="run_ended" from="DigSite" to="." method="_on_dig_site_run_ended"]
 [connection signal="collection_pressed" from="PopupLayer/RunSummary" to="." method="_on_run_summary_collection_pressed"]
 [connection signal="dig_again_pressed" from="PopupLayer/RunSummary" to="." method="_on_run_summary_dig_again_pressed"]
+[connection signal="menu_pressed" from="PopupLayer/RunSummary" to="." method="_on_run_summary_menu_pressed"]
 [connection signal="toggled" from="MuteButton" to="." method="_on_mute_button_toggled"]

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="SKAVO"
-run/main_scene="uid://cvtwvr5oi1w2x"
+run/main_scene="uid://q1k2yfg6y0h5"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 

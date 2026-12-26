@@ -1,5 +1,7 @@
 extends Node2D
 
+# A path, not a preload: the menu leads here, and two scenes that preload each other can fail to load.
+const MENU_SCENE_PATH := "res://scenes/title_menu.tscn"
 const COLLECTION_SCENE := preload("res://scenes/collection_screen.tscn")
 
 @onready var _dig_site: DigSite = $DigSite
@@ -12,9 +14,6 @@ const COLLECTION_SCENE := preload("res://scenes/collection_screen.tscn")
 
 
 func _ready() -> void:
-	# Integer scaling can't go below 1x, so a window smaller than the viewport crops the game
-	# and clicks stop lining up with what's drawn. content_scale_size is the 640x360 viewport size.
-	get_window().min_size = get_window().content_scale_size
 	# Children are ready before their parent, so DigSite's grid already exists here.
 	_show_digs_left(_dig_site.grid.digs_left())
 	# After Dig again, the button is new but the mute state isn't. No signal, so no click on load.
@@ -45,6 +44,10 @@ func _on_run_summary_dig_again_pressed() -> void:
 # The screen covers the summary and frees itself on Close, which uncovers the summary again.
 func _on_run_summary_collection_pressed() -> void:
 	add_child(COLLECTION_SCENE.instantiate())
+
+
+func _on_run_summary_menu_pressed() -> void:
+	get_tree().change_scene_to_file(MENU_SCENE_PATH)
 
 
 func _on_dig_site_artifact_found(artifact: Artifact, _cell: Vector2i) -> void:

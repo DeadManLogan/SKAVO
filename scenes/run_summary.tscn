@@ -92,5 +92,11 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "Collection"
 
+[node name="MenuButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons" unique_id=357397971]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Menu"
+
 [connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/DigAgainButton" to="." method="_on_dig_again_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/CollectionButton" to="." method="_on_collection_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/MenuButton" to="." method="_on_menu_button_pressed"]

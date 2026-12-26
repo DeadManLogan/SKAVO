@@ -10,6 +10,7 @@ How the game is built and why. Code is the source of truth. If a doc disagrees w
 | [project-setup.md](project-setup.md) | Display, stretch and rendering settings and why they were chosen |
 | [grid.md](grid.md) | `DigGrid`, cell coordinates, artifact burial, closest-artifact hint, tile rendering, dirt variants, dig animation, hover highlight, DigSite settings |
 | [run.md](run.md) | Dig limit, run-end signals, side-panel UI, run-end summary and its buttons, restart |
+| [title-menu.md](title-menu.md) | Title menu: scene, how-to-play text, moving between the menu and a run |
 | [popup.md](popup.md) | Found-artifact popup: scene, blur backdrop, "New!" tag, click blocking, `PopupLayer`, `closed` signal |
 | [audio.md](audio.md) | `Sfx` autoload, where each sound plays, pitch variation, mute, the autoload pitfall |
 | [cursor.md](cursor.md) | `GameCursor` autoload, cursor scaling and click points, the pointing hand over buttons |
