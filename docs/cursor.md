@@ -12,12 +12,12 @@ If the art is redrawn with a different click point, change the matching `*_HOTSP
 
 - **Hardware cursor** (`Input.set_custom_mouse_cursor()`): the OS draws it, so it has no lag. A sprite following the mouse would trail it by a frame, which is noticeable when aiming at tiles.
 - **Scaled in code.** The OS draws the image at its own size, outside the game's stretch scaling. So `_update_cursors()` enlarges each image with nearest-neighbor by the window's whole-number scale and multiplies the click point by the same factor. It runs at startup and on every window `size_changed`, so the cursor's pixels stay the same size as the rest of the art.
-- **An autoload**, because the resize handling has to work in every scene, including the title menu (feature 17). No other script calls it.
+- **An autoload**, because the resize handling has to work in every scene, including the title menu. No other script calls it.
 
 ## Which cursor shows
 Godot picks the shape from the Control under the mouse: **Inspector → Control → Mouse → Default Cursor Shape**. Buttons use **Pointing Hand**. Everything else keeps the default, Arrow.
 
-**Every new button needs this set by hand**, because a `Button` defaults to Arrow and a Theme can't change it. Set so far: `MuteButton`, `DigAgainButton`, `CollectionButton`, and `CloseButton` in the popup and the collection. Collection entries get it in code, only once found.
+**Every new button needs this set by hand**, because a `Button` defaults to Arrow and a Theme can't change it. Set so far: `MuteButton`, `PlayButton`, `DigAgainButton`, `MenuButton`, `CollectionButton` in the title menu and the summary, and `CloseButton` in the popup and the collection. Collection entries get it in code, only once found.
 
 There's no separate cursor over dug cells, because the [hover highlight](grid.md#hover-highlight) already shows where a click digs.
 

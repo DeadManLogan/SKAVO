@@ -3,7 +3,7 @@
 ## Folder layout
 ```
 res://
-├── scenes/          .tscn files (main, dig_site, tile, artifact_popup, run_summary, collection_screen, collection_entry, sfx)
+├── scenes/          .tscn files (title_menu, main, dig_site, tile, artifact_popup, run_summary, collection_screen, collection_entry, sfx)
 ├── scripts/         scripts attached to scenes (rendering, input, UI)
 │   ├── grid/        plain GDScript logic classes, no Node dependency
 │   └── artifacts/   Artifact Resource script and its loader
@@ -38,8 +38,8 @@ A Control's anchors are relative to its parent's rect. A `Node2D` parent (like `
 ### Tuning values are exported
 Gameplay numbers that are worth tweaking while testing (digs per run, artifacts per run) are `@export` vars on the node that owns them, so they can be changed in the Inspector without editing code. A typed value is only committed on Enter or when the field loses focus: pressing F5 while still typing runs with the old value. Values that never change, or that other code depends on (`Tile.SIZE`, `GRID_SIZE` while the layout assumes 256 px), stay `const`. Logic classes in `scripts/grid/` never hard-code these values. They receive them through constructor or method arguments.
 
-### A run is the main scene
-All run state (the `DigGrid`, tiles, labels, popups) lives in `main.tscn`, and "Dig again" restarts with `get_tree().reload_current_scene()`. The scene file is the starting state, so nothing needs reset code. State that must outlive a run can't live in the scene and goes in an autoload. See [run.md](run.md#restart).
+### A run is one scene
+All run state (the `DigGrid`, tiles, labels, popups) lives in `main.tscn`, and "Dig again" restarts with `get_tree().reload_current_scene()`. The title menu is a separate scene, and Play and Menu switch between the two (see [title-menu.md](title-menu.md#moving-between-scenes)). The scene file is the starting state, so nothing needs reset code. State that must outlive a run can't live in the scene and goes in an autoload. See [run.md](run.md#restart).
 
 ### Autoloads: only for what outlives the scene
 An autoload is a node Godot adds above the main scene at startup and keeps across scene reloads, reachable from any script by its name. Use one only for something that must survive "Dig again" or be reachable from every scene. Everything else stays in the scene and talks through signals.
@@ -54,11 +54,15 @@ Register an autoload before writing code that uses it. A script that references 
 No managers, event buses or state machines until a feature actually needs one, and autoloads only for what must outlive the scene (above). Each feature adds only what it needs.
 
 ## Scene tree (current)
+The autoloads are always there. Below them is one current scene, either `TitleMenu` or `Main`.
 ```
 Sfx (Node)                  autoload, scenes/sfx.tscn: sound effect players, kept across reloads (see audio.md)
 GameCursor (Node)           autoload, scripts/game_cursor.gd: mouse cursors, scaled with the window (see cursor.md)
 SaveGame (Node)             autoload, scripts/save_game.gd: finds and mute, saved to user:// (see saving.md)
-Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min window size, side-panel UI, mute button, recording finds, opening the collection, restart)
+
+TitleMenu (Control)         scenes/title_menu.tscn, the project's main scene, scripts/title_menu.gd (min window size, Play, Collection; see title-menu.md)
+
+Main (Node2D)               scenes/main.tscn, a run, scripts/main.gd (side-panel UI, mute button, recording finds, opening the collection, restart, back to the menu)
 ├── Background (ColorRect)  640x360, #3b2f2a placeholder, Mouse Filter = Ignore
 ├── DigSite (Node2D)        scenes/dig_site.tscn, at (52, 52); signals → Main
 │   ├── Highlight (Sprite2D) hover brackets, Z Index 1, hidden until the mouse is over a diggable cell
@@ -70,7 +74,7 @@ Main (Node2D)               scenes/main.tscn, main scene, scripts/main.gd (min w
 ├── MuteButton (Button)     at (340, 278), toggle, "Sound: On/Off", Focus Mode None; toggled → Main
 ├── PopupLayer (CanvasLayer)                layer 1, above the game
 │   ├── ArtifactPopup (ColorRect)           scenes/artifact_popup.tscn, hidden until a find
-│   └── RunSummary (ColorRect)              scenes/run_summary.tscn, hidden until run_ended; dig_again_pressed, collection_pressed → Main
-└── CollectionScreen (CanvasLayer)          layer 2, scenes/collection_screen.tscn, only while open (see collection.md)
+│   └── RunSummary (ColorRect)              scenes/run_summary.tscn, hidden until run_ended; dig_again_pressed, collection_pressed, menu_pressed → Main
+└── CollectionScreen (CanvasLayer)          layer 2, scenes/collection_screen.tscn, only while open; under TitleMenu when opened there (see collection.md)
 ```
 Children draw in tree order, so Background must stay first. Screen layout: the grid takes x 52–308, and x 308–640 is the side panel (dig counter, run-over message, hint, mute button). See [grid.md](grid.md) and [run.md](run.md).

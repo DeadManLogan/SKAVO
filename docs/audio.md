@@ -28,7 +28,7 @@ Each sound is played by the script that owns its moment, by calling the autoload
 | Dig | `DigSite._try_dig()` | Every successful dig, at the click, with the start of the dig animation |
 | Find | `DigSite._reveal()` | A dig with an artifact, when the dig animation ends and the find appears, just before `artifact_found` |
 | Run end | `RunSummary.show_summary()` | The summary opens. Not on `run_ended`: on a last-dig find that fires while the find popup is still open, and Main's `await` already makes `show_summary()` the right moment |
-| Click | `ArtifactPopup._on_close_button_pressed()`, `RunSummary._on_dig_again_button_pressed()` and `_on_collection_button_pressed()`, `CollectionScreen._on_close_button_pressed()` and `_on_entry_pressed()`, `Main._on_mute_button_toggled()` | A button press |
+| Click | `ArtifactPopup._on_close_button_pressed()`, `RunSummary._on_dig_again_button_pressed()`, `_on_collection_button_pressed()` and `_on_menu_button_pressed()`, `TitleMenu._on_play_button_pressed()` and `_on_collection_button_pressed()`, `CollectionScreen._on_close_button_pressed()` and `_on_entry_pressed()`, `Main._on_mute_button_toggled()` | A button press |
 
 DigSite stays UI-free: sound isn't UI, and keeping the dig sounds next to the dig animation puts all dig feedback in one place. The dig animation lasts as long as the dig sound (0.44 s), so the find horn starts as the dig sound ends and the find appears (see [grid.md](grid.md#dig-animation)).
 

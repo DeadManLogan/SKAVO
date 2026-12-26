@@ -126,7 +126,7 @@ A find isn't stored anywhere: it's a cell that's both buried and dug, the same w
 
 - `make_input_local(event)` transforms the event's own position into DigSite space, including the viewport stretch. It's preferred over polling `get_local_mouse_position()` inside an input handler.
 - `_unhandled_input` runs after GUI, so any Control under the mouse with Mouse Filter = Stop takes the click and nothing gets dug. That's intended for blocking UI like the popup. Decorative Controls must be set to Ignore (see [architecture.md](architecture.md)).
-- Clicks only line up with the grid at 1x scale or more. `scripts/main.gd` stops the window from shrinking below 640x360 (see [project-setup.md](project-setup.md)).
+- Clicks only line up with the grid at 1x scale or more. `scripts/title_menu.gd` stops the window from shrinking below 640x360 (see [project-setup.md](project-setup.md)).
 
 In `main.tscn`, DigSite sits at (52, 52): the 256 px grid is centered vertically in the 360 px viewport, with the same 52 px margin on the left. x 308–640 is reserved for the side panel.
 

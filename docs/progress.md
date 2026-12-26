@@ -20,7 +20,7 @@ Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 - [x] 14. Tile clarity
 - [x] 15. Custom cursor
 - [x] 16. Collection and saving
-- [ ] 17. Title menu
+- [x] 17. Title menu
 - [ ] 18. UI art pass
 - [ ] 19. Web export and itch.io page
 
@@ -348,7 +348,7 @@ scenes/main.tscn          + RunSummary.dig_again_pressed -> Main; - DigSite arti
 **Decisions:**
 - Restart reloads the scene instead of resetting each piece: every `_ready()` runs again, so there's no reset checklist to forget a line from. That's the common engine pattern, and the scene loads instantly (see [run.md](run.md#restart)).
 - `RunSummary` passes the button press on as `dig_again_pressed`, like `ArtifactPopup.closed`, so Main doesn't connect into an instanced scene's children.
-- State that must outlive a run goes in an autoload, not `main.tscn` (see [architecture.md](architecture.md#a-run-is-the-main-scene)).
+- State that must outlive a run goes in an autoload, not `main.tscn` (see [architecture.md](architecture.md#a-run-is-one-scene)).
 
 **Next feature needs to know:** the MVP roadmap is done. Post-MVP features from CLAUDE.md's out-of-scope list (rarity, terrains, tools, collection, saving, audio, menus, settings) need a new roadmap first. The collection and saving will be the first autoload, because the reload frees everything in `main.tscn`.
 
@@ -474,3 +474,31 @@ docs/collection.md, saving.md     new
 - The mute is applied at launch by `SaveGame`, before any scene loads. The mute button is only in Main's side panel.
 - The way back to the menu goes in the summary's `Buttons` row, with a passed-on signal like the other two.
 - Give values read from an autoload an explicit type (`var n: int = SaveGame.times_found(a)`). With `:=`, the editor once refused to compile the script.
+
+### 17. Title menu
+**Built:** The game opens on a title menu with its name, two lines of how-to-play, and Play and Collection buttons. The run summary has a Menu button that goes back to it. Dig Again still restarts the run directly.
+
+**Structure:**
+```
+scenes/title_menu.tscn     new: TitleMenu (Control) > Background, CenterContainer > VBoxContainer > TitleLabel, HowToPlayLabel, Buttons
+scripts/title_menu.gd      new: Play, Collection, minimum window size (moved from main.gd)
+scenes/run_summary.tscn    + MenuButton in Buttons
+scripts/run_summary.gd     + signal menu_pressed
+scripts/main.gd            + _on_run_summary_menu_pressed(); - minimum window size
+scenes/main.tscn           + RunSummary.menu_pressed -> Main
+project.godot              main scene: main.tscn -> title_menu.tscn
+docs/title-menu.md         new
+```
+
+**Decisions:**
+- No Quit button: it does nothing useful in the web build.
+- Scenes switch with `change_scene_to_file()` and a path, because two scenes that preload each other are a circular reference.
+- How-to-play says "how far away the nearest artifact is" instead of "the number", which could also mean the digs left.
+- The minimum window size is set in the menu only: it belongs to the window, so it stays after a scene change.
+
+**Next feature needs to know (18, UI art pass):**
+- Every screen now exists, all with the default theme: title menu, side panel (labels and `MuteButton`), find popup, run summary, collection.
+- Set by hand on nodes, so a Theme won't change them unless the overrides are removed: `TitleLabel` font size 48 in the menu, container separations and margins, and the `#3b2f2a` `Background` in the menu, `main.tscn` and the collection.
+- A Theme can't set the cursor shape. New buttons still need Pointing Hand set by hand.
+- F5 opens the menu. F6 on `main.tscn` goes straight to a run, without the minimum window size.
+- The game's name is typed in two labels: `TitleLabel` in the menu and `Title` in `main.tscn`. If the title becomes art, both are affected.
