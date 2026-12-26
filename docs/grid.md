@@ -163,7 +163,7 @@ Cell borders are a 1 px shadow on the right and bottom of every dirt frame, draw
 - It has to stay visible over dug cells, so it can't be baked into the frames. It would need its own overlay layer above all tiles.
 - It would compete with the hover highlight, which also sits on the cell border.
 
-A lighter on-theme option for later: pegs and string around the **outside** of the 8x8 site only, in the margin, with nothing across the cells. That's decoration around the grid, so it belongs with the UI art pass (feature 18) or life around the dig site (feature 29), not with tile clarity.
+A lighter on-theme option for later: pegs and string around the **outside** of the 8x8 site only, in the margin, with nothing across the cells. That's decoration around the grid, so it belongs with life around the dig site (feature 29), not with tile clarity or the UI.
 
 ### Pit walls (after the MVP)
 The dug frame is plain and seamless, so neighboring dug cells merge into one pit with no walls. Walls can't be baked into the dug frame: every dug tile would draw its own, and a 2x2 pit would show as four boxes. Baking every combination of neighbors would take 16 dug frames and still need a neighbor check.

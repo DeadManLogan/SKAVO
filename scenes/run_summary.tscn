@@ -32,29 +32,24 @@ grow_vertical = 2
 [node name="Card" type="PanelContainer" parent="CenterContainer" unique_id=1691774086]
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/Card" unique_id=1845340183]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Card/MarginContainer" unique_id=245761397]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Card" unique_id=245761397]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=911869844]
+[node name="TitleLabel" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=911869844]
 layout_mode = 2
+theme_type_variation = &"WindowTitle"
 text = "The dig is over"
 horizontal_alignment = 1
 
-[node name="CountLabel" type="Label" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=69440721]
+[node name="CountLabel" type="Label" parent="CenterContainer/Card/VBoxContainer" unique_id=69440721]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"SecondaryLabel"
 text = "You found 3 of 10 artifacts"
 horizontal_alignment = 1
 
-[node name="Finds" type="HFlowContainer" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=2132088083]
+[node name="Finds" type="HFlowContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=2132088083]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(424, 0)
 layout_mode = 2
@@ -62,41 +57,41 @@ theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Finds" unique_id=985619237]
+[node name="TextureRect" type="TextureRect" parent="CenterContainer/Card/VBoxContainer/Finds" unique_id=985619237]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 texture = ExtResource("3_vlbgi")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect2" type="TextureRect" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Finds" unique_id=570718737]
+[node name="TextureRect2" type="TextureRect" parent="CenterContainer/Card/VBoxContainer/Finds" unique_id=570718737]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 texture = ExtResource("4_5h16k")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Buttons" type="HBoxContainer" parent="CenterContainer/Card/MarginContainer/VBoxContainer" unique_id=97936305]
+[node name="Buttons" type="HBoxContainer" parent="CenterContainer/Card/VBoxContainer" unique_id=97936305]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 8
 
-[node name="DigAgainButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons" unique_id=776646500]
+[node name="DigAgainButton" type="Button" parent="CenterContainer/Card/VBoxContainer/Buttons" unique_id=776646500]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 text = "Dig Again"
 
-[node name="CollectionButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons" unique_id=857597585]
+[node name="CollectionButton" type="Button" parent="CenterContainer/Card/VBoxContainer/Buttons" unique_id=857597585]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "Collection"
 
-[node name="MenuButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons" unique_id=357397971]
+[node name="MenuButton" type="Button" parent="CenterContainer/Card/VBoxContainer/Buttons" unique_id=357397971]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "Menu"
 
-[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/DigAgainButton" to="." method="_on_dig_again_button_pressed"]
-[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/CollectionButton" to="." method="_on_collection_button_pressed"]
-[connection signal="pressed" from="CenterContainer/Card/MarginContainer/VBoxContainer/Buttons/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/Buttons/DigAgainButton" to="." method="_on_dig_again_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/Buttons/CollectionButton" to="." method="_on_collection_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Card/VBoxContainer/Buttons/MenuButton" to="." method="_on_menu_button_pressed"]

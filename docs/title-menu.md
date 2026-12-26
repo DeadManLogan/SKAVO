@@ -8,13 +8,16 @@ TitleMenu (Control)             Full Rect, script, the project's main scene
 ├── Background (ColorRect)      Full Rect, #3b2f2a
 └── CenterContainer             Full Rect
     └── VBoxContainer           separation 16
-        ├── TitleLabel          "SKAVO", font size 48
-        ├── HowToPlayLabel      two lines
-        └── Buttons (VBoxContainer)   separation 8, Shrink Center
-            ├── PlayButton
-            └── CollectionButton
+        ├── TitleLabel          "SKAVO", ScreenTitle style, on the dark background
+        └── Card (PanelContainer)
+            └── VBoxContainer   separation 12
+                ├── HowToPlayLabel      two lines
+                └── Buttons (VBoxContainer)   separation 8, Shrink Center
+                    ├── PlayButton
+                    └── CollectionButton
 ```
 - **The root is a `Control`**, so Full Rect works without a `CanvasLayer`: it has no `Node2D` parent (see [architecture.md](architecture.md#screen-space-ui-goes-on-a-canvaslayer)).
+- **The look** comes from the [theme](theme.md). The title is styled text, not art, because the final name is still open.
 - **How-to-play text:** it says "how far away the nearest artifact is" to match the hint label in a run. "The number" would be unclear next to "Digs left: N".
 - **The game's name** is typed into `TitleLabel`, and also into `Title` in `main.tscn`. Both change with the final title, along with the project name (see [saving.md](saving.md#what-breaks-existing-saves)).
 - **No Quit button:** it does nothing useful in a browser, and on desktop the window's X is enough.

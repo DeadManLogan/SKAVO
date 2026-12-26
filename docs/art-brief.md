@@ -15,13 +15,16 @@ SKAVO is a small 2D top-down archaeology game set on a **Roman-era Mediterranean
 - **Framing:** fill roughly 48–56 px of the canvas, with a small margin. Each object fills the frame whatever its real size, the way icons do, so a coin and a whole amphora read at the same size.
 - **Consistency:** the same light direction (top-left), outline rule and level of detail across all 10. Show each object from its most recognizable side, either flat-on or a slight 3/4 view, the way it would appear in a museum catalog.
 
-## Provisional (expected to change)
-The palette, UI and screen colors aren't decided yet. For now:
-- Screen background: `#3b2f2a` (dark brown)
-- Undug dirt tiles: about `#a0805a` (tan)
-- Dug tiles: `#4a3628` (dark brown)
+## Colors
+All the art shares one palette of 21 colors: the original 18, plus three UI colors added **at the end** (2026-12-26), so the older slots didn't move: the parchment `#e6d3a8`, the mouse-over button `#e0ab5e` and the screen background `#3b2f2a`. Work in Aseprite's **indexed color mode** with that palette, so a later change is a palette swap rather than a repaint.
 
-Make sure each sprite reads on both the dark browns and the tan. Dark bronze and lead objects will likely need an outline or rim light. Working in Aseprite's **indexed color mode** with a shared palette means a later palette change is a palette swap rather than repainting 10 sprites.
+Where sprites are seen:
+- **Artifacts** sit on pale parchment (`#e6d3a8`) in the find popup, the run summary and the collection.
+- **The screen background** is flat dark brown (`#3b2f2a`).
+
+Keep the dark outline on every sprite. It's what separates pale objects (the dice, the coin, the glass) from the parchment.
+
+The UI's own colors are in [UI panels and buttons](#ui-panels-and-buttons).
 
 ### Palette slot 0 is transparency
 In indexed mode, Aseprite treats one palette index as "no pixel": the sprite's **transparent color**, index 0 by default (**Sprite → Properties**). A PNG export marks that index as fully transparent, so anything painted with it becomes a hole in the image.
@@ -124,7 +127,7 @@ Drawn over the undug cell under the mouse, so the player can see which cell a cl
 - **Static, one frame.** It already moves with the mouse, and a pulse on a 1 px border reads as jitter at 2x or 3x. The existing corner brackets fit: retune them against the new edge line and variants.
 
 ## Mouse cursors (`cursor_default.png`, `cursor_pointer.png`)
-These replace the system mouse cursor everywhere in the game: over the dirt, the dug ground, the dark side panel and the popups.
+These replace the system mouse cursor everywhere in the game: over the dirt, the dug ground, the dark screen background and the parchment panels.
 
 **Status:** both drawn (2026-12-24), in `art/ui/`.
 
@@ -144,3 +147,84 @@ The click points are in 1x pixels. When the game scales a cursor up, multiply it
 - **Blue marks the player's tools:** the trowel's steel and the glove's wrist band share the same blues, which ties the two together and sets them apart from the warm ancient finds.
 - **One set:** both cursors share the same outline, light from the top left, and similar visual weight, so switching between them doesn't look like a jump in size.
 - **Static, one frame each.** No pressed or digging version.
+
+## UI panels and buttons
+**Status:** the style is chosen, and both images are drawn (2026-12-26): `art/ui/panel.png` and `art/ui/button.png`.
+
+### The look
+**An excavator's field notes:** pale parchment panels with dark ink text, lying on a dark brown background. The find popup is the reference. Every other screen (run summary, collection, title menu, side panel) should look like it belongs to that window.
+
+- **Parchment, because of the artifacts.** Their dark outlines disappear on dark brown and show clearly on parchment. So do the black silhouettes of artifacts not found yet.
+- **The artifact is the star.** The panel frames the sprite and the history text, so it stays quieter than both.
+- **The background stays flat dark brown**, so the parchment stands out.
+- **The title is plain text for now.** The game's final name isn't settled, so there's no logo or title lettering to draw yet.
+- **No scenery in the UI.** Pegs, string and tools around the site are a separate, later idea.
+- **Text is a font, never drawn into the art:** Alegreya, a calligraphic book serif. It's drawn at screen resolution, so its edges are smoother than the pixel art around it.
+
+### Colors in use
+"New" colors are the three added to the shared palette on 2026-12-26 (see [Colors](#colors)). The rest are already in it.
+
+| Use | Color | In the palette |
+|---|---|---|
+| Panel fill (parchment) | `#e6d3a8` | New |
+| Main text, all borders (ink) | `#39202e` | Yes |
+| Secondary text (era, counts) | `#593a31` | Yes |
+| "New!" tag | `#83443e` | Yes |
+| Text on the dark background | `#f5efe8` | Yes |
+| Button | `#c98d3f` | Yes |
+| Button, mouse over | `#e0ab5e` | New |
+| Button, pressed (terracotta) | `#83443e` | Yes |
+| Text on a pressed button | `#f5efe8` | Yes |
+| Screen background | `#3b2f2a` | New |
+
+Text needs a contrast ratio of at least 4.5:1 with whatever is behind it. Ink is 10:1 on the parchment and 5.2:1 on the button, and the light text is 6.4:1 on the pressed button.
+
+- **The parchment isn't `#dac282`**, the nearest older color. That's the lit face of the dice, so they would partly blend into the panel, and the "New!" tag would drop below 4.5:1.
+- **The pressed button is terracotta with light text**, not a darker ochre. A darker ochre looked too much like the normal button, and a lighter one even more so.
+
+### How a 9-slice works here
+Panels and buttons come in many sizes, so each is one small image cut into a 3x3 grid. The four corners are drawn as they are, the four edges repeat along their side, and the center fills the rest. This gives three rules:
+- **Corners** hold all the special detail (a fold, a worn corner, a pin).
+- **Edges** repeat, and can be cut off at any pixel where they meet a corner. A plain line always works. A pattern has to look fine when cut anywhere.
+- **The center** repeats under the text, so keep it flat, or nearly flat. A visible stain or fibre would show up as a grid.
+
+For both files: 1x scale, transparent background (palette slot 0), fully opaque or fully transparent pixels only, light from the top left, no drop shadow. Irregular or torn outer edges are fine, using transparent pixels.
+
+### Panel (`panel.png`)
+- **File:** `art/ui/panel.png`, 48x48, with 16x16 corners, 16 px edge pieces and a 16x16 center.
+- **Text starts 12 px in from each side**, so keep the border and its detail within the outer 12 px.
+- **Used on every screen, at very different sizes.** It should look right at all of them:
+
+| Where | Size (px) |
+|---|---|
+| Find popup | 448 wide, 262–288 tall |
+| Run summary | 448 wide, up to 269 tall |
+| Collection | 408x289 |
+| Title menu | 414x155 |
+| Side panel, next to the dig site | 248x112 |
+
+- **The outer ink line barely shows on the dark brown background**, so anything that should be noticed goes on the parchment, inside that line.
+
+**The border, as drawn:** a sheet from an excavator's notebook.
+- A 1 px ink outline with small clipped corners. Inside it, a pale edge at the top and left and a slightly darker one at the bottom and right, so the sheet reads as paper on the dark background.
+- A solid 1 px ruled margin in `#b0743e`, 5 px in from the outside. The lines run 2 px past each other at the corners, like hand-ruled lines or the grid crosses on a site plan.
+- One dog-eared corner, bottom right, 11x11 px.
+- **The margin is solid, not broken.** A dashed line leaves a stub of a dash wherever the edge is cut. Every edge piece is the same along its whole length, so it can be cut at any pixel.
+- The center, and everything more than 12 px in, is flat `#e6d3a8`. The smooth text needs no help on it: a paper texture would only repeat as a grid behind the words.
+
+### Buttons (`button.png`)
+- **File:** `art/ui/button.png`, a 72x24 horizontal strip of three 24x24 frames in this order: **normal, mouse over, pressed**. Each frame is its own 9-slice with 8x8 corners.
+- **Size on screen:** 31 px tall and 56–89 px wide, around one line of text. The text starts 10 px in from the left and right, and 4 px in from the top and bottom, so keep the edges and bevel within the outer 4 px.
+- **Reads as clickable at a glance**, on both the parchment and the dark brown background.
+- **A lighter top-left edge inside the outline.** The ink outline can't be seen against the dark brown background (1.15:1), so this edge is what makes the button look raised there.
+- **A stronger light edge on mouse over.** Its fill is only slightly lighter than the normal one (1.38:1), so the edge has to carry part of the change.
+- **The three states have the same outline**, so the button doesn't appear to change size. Mouse over is lighter, and pressed is terracotta and looks pushed in.
+- **Pressed also means "on".** The sound button stays pressed while the sound is off, so that state has to look right when it's held, not just for a moment.
+- **It may be close to the dirt in color.** Buttons never sit on the dig site itself.
+
+**The button, as drawn:** a small clay tile lying on the notebook page. Paper is for reading, and clay is for pressing.
+- **Shape:** the same 1 px ink outline and clipped corners in all three states.
+- **Normal:** a pale edge (`#dac282`) at the top and left, a darker one (`#b0743e`) on the right, and a 2 px front face (`#b0583a`) at the bottom that gives the tile its thickness.
+- **Mouse over:** the same tile in stronger light. The top and left edge turns off-white (`#f5efe8`).
+- **Pressed:** the front face disappears, the top and left edges fall into shadow (`#593a31`), and a thin lit line (`#b0583a`) shows at the bottom and right.
+- **In the game,** the text moves down 1 px while the button is pressed, so it goes down with the tile. The bottom 3 px are the edge and nothing else, so there's no detail in the way.

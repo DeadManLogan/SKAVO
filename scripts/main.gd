@@ -5,9 +5,9 @@ const MENU_SCENE_PATH := "res://scenes/title_menu.tscn"
 const COLLECTION_SCENE := preload("res://scenes/collection_screen.tscn")
 
 @onready var _dig_site: DigSite = $DigSite
-@onready var _digs_label: Label = $DigsLabel
-@onready var _run_over_label: Label = $RunOverLabel
-@onready var _hint_label: Label = $HintLabel
+@onready var _digs_label: Label = %DigsLabel
+@onready var _run_over_label: Label = %RunOverLabel
+@onready var _hint_label: Label = %HintLabel
 @onready var _mute_button: Button = $MuteButton
 @onready var _artifact_popup: ArtifactPopup = $PopupLayer/ArtifactPopup
 @onready var _run_summary: RunSummary = $PopupLayer/RunSummary

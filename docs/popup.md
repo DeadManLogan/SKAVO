@@ -10,19 +10,19 @@ When a dig finds an artifact, a window opens in the middle of the screen with th
 ArtifactPopup (ColorRect)        Full Rect, screen_blur shader, Mouse Filter = Stop, script
 └── CenterContainer              Full Rect
     └── Card (PanelContainer)    the visible window, sized by its content
-        └── MarginContainer      12 px on every side
-            └── VBoxContainer    separation 8
-                ├── Header (HBoxContainer)     separation 12
-                │   ├── SpriteSlot (Control)   64x64
-                │   │   ├── %SpritePlaceholder (ColorRect)  gold #d4a93a, shown while sprite is null
-                │   │   └── %Sprite (TextureRect)           Ignore Size, Keep Aspect Centered
-                │   ├── Titles (VBoxContainer)  %NameLabel, %EraLabel
-                │   └── %NewLabel (Label)       "New!", gold, top-right corner, hidden for duplicates
-                ├── %BlurbLabel (Label)        autowrap Word (Smart), min width 424
-                └── CloseButton (Button)       Shrink Center
+        └── VBoxContainer        separation 8
+            ├── Header (HBoxContainer)     separation 12
+            │   ├── SpriteSlot (Control)   64x64
+            │   │   ├── %SpritePlaceholder (ColorRect)  gold #d4a93a, shown while sprite is null
+            │   │   └── %Sprite (TextureRect)           Ignore Size, Keep Aspect Centered
+            │   ├── Titles (VBoxContainer)  %NameLabel (WindowTitle), %EraLabel (SecondaryLabel)
+            │   └── %NewLabel (Label)       "New!" (NewTag), top-right corner, hidden for duplicates
+            ├── %BlurbLabel (Label)        autowrap Word (Smart), min width 424
+            └── CloseButton (Button)       Shrink Center
 ```
+- The card, the button and the text styles in brackets come from the [theme](theme.md), including the 12 px around the content.
 - `%` nodes have **Access as Unique Name** on, so the script finds them as `%Sprite` and so on, regardless of their path in the scene.
-- **The width comes from `BlurbLabel` alone** (424 + 2 × 12 margin = 448 px). An autowrapped Label in a container needs its own minimum width to wrap at (Godot warns otherwise), so it's the single place the width is set. The height follows the text. The longest blurb (`sigillata_sherd`, about 335 characters) wraps to about 7 lines, and the panel stays well inside 360 px.
+- **The width comes from `BlurbLabel` alone** (424 + 2 × 12 from the panel style = 448 px). An autowrapped Label in a container needs its own minimum width to wrap at (Godot warns otherwise), so it's the single place the width is set. The height follows the text. The longest blurb (`sigillata_sherd`, about 335 characters) wraps to about 7 lines, and the panel stays well inside 360 px.
 - **Sprite slot:** 64x64 with Keep Aspect Centered, the same size as the artifact sprites, so they show at 1x. If an artifact has no `sprite`, the gold placeholder shows instead. That only happens while a new artifact is waiting for its art.
 - **"New!" tag:** shown the first time an artifact is ever found. Main records the find and passes `is_new`, which is true when `SaveGame.times_found()` is 1 (see [saving.md](saving.md)). The popup only shows what it's told, so it doesn't depend on saving.
 - The labels and the blurb in the scene contain test text (denarius, sigillata) for F6 previews. `show_artifact()` overwrites all of it.

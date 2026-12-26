@@ -21,7 +21,7 @@ Post-MVP plan, with each feature's starting scope: [roadmap.md](roadmap.md).
 - [x] 15. Custom cursor
 - [x] 16. Collection and saving
 - [x] 17. Title menu
-- [ ] 18. UI art pass
+- [x] 18. UI art pass
 - [ ] 19. Web export and itch.io page
 
 **v0.2: collection depth**
@@ -502,3 +502,32 @@ docs/title-menu.md         new
 - A Theme can't set the cursor shape. New buttons still need Pointing Hand set by hand.
 - F5 opens the menu. F6 on `main.tscn` goes straight to a run, without the minimum window size.
 - The game's name is typed in two labels: `TitleLabel` in the menu and `Title` in `main.tscn`. If the title becomes art, both are affected.
+
+### 18. UI art pass
+**Built:** Every screen looks like an excavator's field notes: pale parchment panels with a ruled margin and a folded corner, dark ink text, and small clay-tile buttons that lighten under the mouse and turn terracotta when pressed. The title menu, the collection and the side panel now have their own panel. The screen background stays flat dark brown.
+
+**Structure:**
+```
+art/ui/theme.tres                new: project-wide Theme (Project Settings → GUI → Theme → Custom)
+art/ui/panel.png                 new: 48x48 9-slice
+art/ui/button.png                new: 72x24 strip: normal, mouse over, pressed
+scenes/title_menu.tscn           + Card around HowToPlayLabel and Buttons
+scenes/main.tscn                 + SidePanel > VBoxContainer > %DigsLabel, %HintLabel, %RunOverLabel
+scenes/collection_screen.tscn    + Card
+scenes/artifact_popup.tscn, run_summary.tscn   - MarginContainer (the panel style has the margin)
+scripts/main.gd                  side-panel labels found by unique name
+docs/theme.md                    new
+```
+
+**Decisions:**
+- Parchment, not dark panels: the sprites' dark outlines and the silhouettes disappear on dark brown.
+- One project-wide theme with Label variations (`WindowTitle`, `SecondaryLabel`...), instead of overrides on each node: the look changes in one place.
+- Pressed is terracotta with light text, because a darker ochre looked too much like the normal button. It also has to read as "sound off" while held.
+- The title is styled text, no title art, because the final name is still open.
+- Pegs and string around the site are left for feature 29: scenery, not UI.
+
+**Next feature needs to know (19, web export):**
+- Settle the final title before publishing. It's typed in `TitleLabel` (menu) and `Title` (`main.tscn`), and it's the project name, which names the save folder.
+- A feedback link on the menu or the summary: a new Button is styled by the theme, but needs Pointing Hand set by hand. Text straight on the dark background needs the `LightLabel` variation.
+- Renaming the project moves the save folder, so your own test finds start from zero.
+- Add `art/fonts/*/OFL.txt` to the export filter (see [project-setup.md](project-setup.md#text)).

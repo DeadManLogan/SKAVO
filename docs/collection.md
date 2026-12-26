@@ -14,11 +14,12 @@ The screen is created on each opening instead of being hidden and reused, so `_r
 CollectionScreen (CanvasLayer)    layer 2, script
 ├── Background (ColorRect)        Full Rect, #3b2f2a, Mouse Filter = Stop
 ├── CenterContainer               Full Rect
-│   └── VBoxContainer             separation 12
-│       ├── TitleLabel            "Collection"
-│       ├── %FoundLabel           "Found N of M", kinds of artifact, not finds
-│       ├── %Entries (GridContainer)  5 columns, separation 16, filled at runtime
-│       └── CloseButton
+│   └── Card (PanelContainer)     styled by the theme (see theme.md)
+│       └── VBoxContainer         separation 12
+│           ├── TitleLabel        "Collection"
+│           ├── %FoundLabel       "Found N of M", kinds of artifact, not finds
+│           ├── %Entries (GridContainer)  5 columns, separation 16, filled at runtime
+│           └── CloseButton
 └── ArtifactPopup                 instance, hidden, for the blurbs
 ```
 - `_ready()` adds one entry per artifact from `Artifact.load_all()`, in file-name order. A new `.tres` appears here with no other change.

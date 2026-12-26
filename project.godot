@@ -32,6 +32,7 @@ window/stretch/scale_mode="integer"
 
 [gui]
 
+theme/custom="res://art/ui/theme.tres"
 theme/custom_font="uid://bynhdm5wsvs2x"
 
 [physics]
